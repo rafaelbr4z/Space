@@ -6,7 +6,8 @@
 - *Add Image* no botão direito só aparece quando o link não tem imagem.
 - A prévia de links funciona só no app de desktop (o preview do claude.ai não acessa outros sites). Plugin novo: `tauri-plugin-http`.
 - **Visualizador de imagem com zoom e setas** (paridade com o Milanote): duplo clique numa imagem abre em tela grande. **+** e **−** dão zoom em passos (até 4×), **0** volta ao tamanho inteiro; pinça no trackpad ou ⌘+rolar aproxima no ponto do mouse. Com zoom, arrastar ou rolar move a imagem, sem passar das bordas. **← →** (e ↑ ↓, ou os botões nas laterais) passam pelas imagens do quadro na ordem de leitura, incluindo as de dentro de colunas e as do Unsorted, dando a volta no fim.
-- Testes: `test/linkpv.mjs` (28) e `test/imageview.mjs` (23); os testes antigos agora rodam de qualquer pasta (PDF de teste em `test/fixtures/`).
+- Corrigido: imagem mais alta que a janela (4:3 grande, retrato) abria cortada no visualizador. Agora toda imagem abre inteira, cabendo na janela; imagem pequena abre no tamanho dela.
+- Testes: `test/linkpv.mjs` (28) e `test/imageview.mjs` (28); os testes antigos agora rodam de qualquer pasta (PDF de teste em `test/fixtures/`).
 
 ## v0.9.7 — 2026-10-14
 - **Atualização dentro do app**: o Space procura versão nova ao abrir e a cada 6 horas. Quando tem, aparece "Space x.y.z is available" com **Update** (baixa com barra de progresso, salva os quadros e reinicia) ou **Later**. Na janela de atalhos (**?**) aparece a versão e o botão *Check for Updates…*.

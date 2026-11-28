@@ -74,6 +74,17 @@ await ev(() => { const s = window.__space, S = s.S; const bd = s.mk('board', { x
 await p.waitForTimeout(300); await open(await ev(() => window.__solo)); s = await st();
 ok('single image: no arrows, arrow keys do nothing', s.navs === 0 && (await (async () => { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); return (await st()).name; })()) === 'solo');
 await p.screenshot({ path: '/tmp/space-test-iv-fit.png' }); await p.keyboard.press('Escape');
+// imagens maiores que a tela (4:3 grande, retrato, panorâmica) abrem inteiras, cabendo na tela
+for (const [nm, w, h] of [['big43', 4000, 3000], ['portrait', 1500, 4000], ['pano', 6000, 1000], ['small', 300, 200]]) {
+  await ev(async ([nm, w, h]) => { const s = window.__space, S = s.S; const c = new OffscreenCanvas(w, h); const x = c.getContext('2d'); x.fillStyle = '#267'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(0, 0, 40, 40); x.fillRect(w - 40, h - 40, 40, 40); const blob = await c.convertToBlob({ type: 'image/png' }); await new Promise((res, rej) => { const rq = indexedDB.open('space-db'); rq.onsuccess = () => { const tx = rq.result.transaction('blobs', 'readwrite'); tx.objectStore('blobs').put(blob, 'iv-' + nm); tx.oncomplete = res; tx.onerror = rej; }; }); const bd = s.mk('board', { x: 900, y: 900, content: { title: nm, cover: null, emoji: null, bg: null } }); S.els[bd.id] = bd; S.cur = bd.id; S.sel.clear(); const e = s.mk('image', { x: 60, y: 60, content: { blobId: 'iv-' + nm, url: null, w, h, caption: nm } }); S.els[e.id] = e; s.render(); window.__one = e.id; }, [nm, w, h]);
+  await p.waitForTimeout(300); await open(await ev(() => window.__one)); await p.waitForTimeout(200);
+  const g = await ev(() => { const m = document.querySelector('#fview'); const im = m.querySelector('.ivp img'); const r = im.getBoundingClientRect(), v = m.querySelector('.fvc').getBoundingClientRect(); return { l: Math.round(r.left - v.left), t: Math.round(r.top - v.top), r: Math.round(v.right - r.right), b: Math.round(v.bottom - r.bottom), w: Math.round(r.width), h: Math.round(r.height), vw: Math.round(v.width), vh: Math.round(v.height), ratio: +(r.width / r.height).toFixed(3) }; });
+  const fits = g.l >= 0 && g.t >= 0 && g.r >= 0 && g.b >= 0, centred = Math.abs(g.l - g.r) <= 1 && Math.abs(g.t - g.b) <= 1, ratioOk = Math.abs(g.ratio - w / h) < 0.02;
+  if (nm === 'small') ok('small image opens at its own size (not blown up), centred', g.w === 300 && g.h === 200 && centred, JSON.stringify(g));
+  else ok(`${nm} ${w}×${h} opens whole, fitted to the window, centred, not distorted`, fits && centred && ratioOk && (g.l <= 17 || g.t <= 17), JSON.stringify(g));
+  if (nm === 'portrait') { await p.keyboard.press('-'); await settle(); const z0 = (await st()).s; await p.keyboard.press('='); await settle(); const z1 = (await st()).s; await p.keyboard.press('-'); await settle(); const z2 = (await st()).s; ok('− at fit stays at fit; + then − comes back to the whole image', z0 === 1 && z1 === 1.231 && z2 === 1, [z0, z1, z2].join(' ')); await p.screenshot({ path: '/tmp/space-test-iv-portrait.png' }); }
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+}
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await b.close();
 for (const r of res) console.log(r[0], r[1], r[2] ? '— ' + r[2] : '');
