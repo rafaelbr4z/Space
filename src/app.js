@@ -91,6 +91,7 @@ function toolBtn(key,label,icon,opts={}){ const b=document.createElement('div');
 function sep(){ const s=document.createElement('div'); s.className='tool sep'; return s; }
 function renderTools(){ const t=$('#tools'); t.innerHTML=''; const mode = S.draw ? 'draw' : S.editing ? 'text' : (S.sel.size ? 'select' : 'create'); S.mode=mode;
   if(mode==='create'){ renderCreateTools(t); }
+  else if(mode==='select' && lblSelTools(t)){ /* label selecionada: Color, Rename, Trash (labels.js) */ }
   else if(mode==='select'){ const els=selEls(); const ids=els.map(e=>e.id); const one=els.length===1?els[0]:null; const types=new Set(els.map(e=>e.type)); const only=types.size===1?[...types][0]:null; const onlyCanvas=els.every(e=>e.section==='canvas');
     const add=(k,l,i,o)=>t.appendChild(toolBtn(k,l,i,o)); const dot=(v,fb)=>`<span class="dot" style="background:${v||fb}"></span>`;
     add('back','Done','x',{cls:'back',title:'Deselect (Esc)'}); t.appendChild(sep());
@@ -98,6 +99,7 @@ function renderTools(){ const t=$('#tools'); t.innerHTML=''; const mode = S.draw
     if(only==='line'){ add('lcolor','Color','',{html:dot(c0.color,'var(--ink-3)')}); add('lstart','Start','arrowl'); add('lend','End','arrowr'); add('llabel','Label','text'); add('lstyle','Style','minus'); add('weight','Weight','weight'); }
     else if(only==='swatch'){ add('scolor','Color','',{html:dot(c0.content.hex)}); add('sdisp','Display','info'); add('caption','Caption','caption',{on:els.every(e=>e.content.showCaption)}); }
     else if(only!=='table' && only!=='drawing'){ add('color','Color','',{html:colorHtml}); }
+    if(lblCan(els)) add('label','Label','label',{on:els.some(e=>e.labels&&e.labels.length)});
     if(only==='board'&&one){ add('emoji','Icon','smile'); add('rename','Rename','rename'); }
     if(only==='column'&&one){ add('rename','Rename','rename'); }
     if(only==='link'){ add('info','Display info','info',{on:els.every(e=>!e.content.hideInfo)}); if(one) add('rename','Rename','rename'); add('caption','Caption','caption',{on:els.every(e=>e.content.showCaption)}); }
@@ -155,6 +157,7 @@ function elNode(e){
     case 'drawing': { n.style.width=(c.w||100)+'px'; n.style.height=(c.h||100)+'px'; n.innerHTML=`<svg viewBox="0 0 ${c.w||100} ${c.h||100}" width="${c.w||100}" height="${c.h||100}">${(c.paths||[]).map(pth=>`<path d="${pth.d}" stroke="${pth.color}" stroke-width="${pth.width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`; break; }
     case 'swatch': { const hex=c.hex; const rgb=hexToRgb(hex)||[0,0,0]; const d=c.disp||'hex'; const label= d==='rgb'?`RGB ${rgb.join(', ')}` : d==='hsl'?(h=>`HSL ${h[0]}°, ${h[1]}%, ${h[2]}%`)(rgbToHsl(rgb)) : ''; n.innerHTML=`<div class="sw"></div>${d==='off'?'':`<div class="sx">${d==='hex'?`<input type="text" value="${esc(hex)}" maxlength="7" spellcheck="false">`:`<span class="svt">${label}</span>`}<input type="color" value="${esc(hex)}"></div>`}${capHtml(c)}`; n.style.setProperty('--sv', hex); break; }
   }
+  lblPills(n,e);
   if(e.type!=='comment' && e.section!=='attached') attachComments(n,e);
   if(e.section==='canvas' && !['board','line','drawing'].includes(e.type) && !n.classList.contains('iconview') && !(e.type==='link'&&!c.url)){ const rz=document.createElement('div'); rz.className='rz'; rz.title='Drag to resize'; n.appendChild(rz); }
   return n;
