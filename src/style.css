@@ -992,3 +992,16 @@ body.tpl-preview #stage{cursor:default}
 .el.link.lpv-busy .fav::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:lpv-spin .7s linear infinite}
 @keyframes lpv-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.el.link.lpv-busy .fav::after{animation-duration:2s}}
+
+/* ---- visualizador de imagem com zoom (v0.9.8, paridade Milanote image modal) ---- */
+#fview.instant{transition:none}
+#fview.img .fvb{width:calc(100vw - 48px);height:calc(100vh - 48px);max-width:none}
+#fview.img .fvc{position:relative;overflow:hidden;align-items:stretch;justify-content:stretch}
+#fview .ivp{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+#fview .ivp img{max-width:100%;max-height:100%;display:block;transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none}
+#fview.img.zoomed .ivp img{cursor:grab}
+#fview.img.panning .ivp img{cursor:grabbing}
+#fview .ivnav{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;background:var(--glass-strong);color:var(--ink);box-shadow:0 0 0 .5px var(--glass-line);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);opacity:.85;transition:opacity .15s,transform .15s;z-index:2}
+#fview .ivnav:hover{opacity:1;transform:scale(1.06)}
+#fview .ivnav svg{width:18px;height:18px}
+#fview .ivnav.prev{left:14px}#fview .ivnav.next{right:14px}

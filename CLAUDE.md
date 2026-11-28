@@ -16,12 +16,12 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, updater.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, updater.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
 ## Cuidados
-- `app.js`, `parity.js`, `parity2.js` e `desktop.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
+- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js` e `imageview.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.
 - Não mude `GEN` (apaga os dados de todo mundo) nem a porta 47470 do app de desktop (troca a origem e esconde os dados salvos).
 - Listeners do stage: o `pointerdown` de `#stage` captura o ponteiro; botões dentro do stage precisam de `stopPropagation` no `pointerdown`, senão o clique se perde.

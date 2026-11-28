@@ -270,7 +270,7 @@ async function openFileModal(e){
   m.innerHTML=`<div class="fvb"><div class="fvh"><span class="fvi">${ICONS[isImg?'image':isVid?'fvideo':isAud?'faudio':'file']||''}</span><div class="fvt"><b>${esc(name)}</b><small>${[ext&&ext!==name.toUpperCase()?ext:'', size?fmtSize(size):''].filter(Boolean).join(' · ')}</small></div><button class="fvd" ${url?'':'disabled'}>${ICONS.download}<span>Download</span></button><button class="fvx" title="Close (Esc)">${ICONS.x}</button></div><div class="fvc"></div></div>`;
   const body=m.querySelector('.fvc');
   if(!url) body.innerHTML=`<div class="fvnone">${ICONS.file}<p>File not available on this device.</p></div>`;
-  else if(isImg) body.innerHTML=`<img alt="" src="${url}">`;
+  else if(isImg) body.innerHTML=`<div class="ivp"><img alt="" src="${url}"></div>`;
   else if(isPdf && blob){ body.innerHTML=`<div class="fvpages"><div class="fvload">Loading pages…</div></div>`; renderPdfInto(body.querySelector('.fvpages'), blob, url, name, m); }
   else if(isPdf) body.innerHTML=`<iframe class="fvpdf" src="${url}" title="${esc(name)}"></iframe>`;
   else if(isVid) body.innerHTML=`<video src="${url}" controls autoplay playsinline></video>`;
@@ -278,13 +278,14 @@ async function openFileModal(e){
   else if(isTxt && blob){ const t=await blob.slice(0,1_000_000).text(); body.innerHTML=`<pre class="fvtxt"></pre>`; body.querySelector('pre').textContent=t; }
   else body.innerHTML=`<div class="fvnone"><div class="fiv">${ICONS.file}<small>${esc(ext)}</small></div><p>No preview available for this file type.</p></div>`;
   m.classList.toggle('wide', isPdf||isTxt); m.classList.toggle('media', isImg||isVid);
-  document.body.appendChild(m); requestAnimationFrame(()=>m.classList.add('on'));
+  document.body.appendChild(m); if(window.__ivNav) m.classList.add('on','instant'); else requestAnimationFrame(()=>m.classList.add('on'));
+  if(isImg && url) ivInit(m, e);
   m.addEventListener('pointerdown', ev=>{ if(ev.target===m) closeFileModal(); });
   m.querySelector('.fvx').onclick=closeFileModal;
   m.querySelector('.fvd').onclick=async()=>{ if(blob && window.__TAURI__){ const fn=/\.[a-z0-9]{2,5}$/i.test(name)?name:name+'.'+((type.split('/')[1]||'bin').replace('jpeg','jpg')); return appSave(fn, blob); } if(blob){ const dl=await (window.claude?.use?.('downloads')||null); const fn=/\.[a-z0-9]{2,5}$/i.test(name)?name:name+'.'+((type.split('/')[1]||'bin').replace('jpeg','jpg')); if(dl){ try{ await dl.save({filename:fn,data:blob}); }catch(err){ if(err?.code!=='declined') toast('Could not save'); } } else { const a=document.createElement('a'); a.href=url; a.download=fn; a.click(); } } else if(url){ window.open(url,'_blank','noopener'); } };
   m._url = blob ? url : null;
 }
-function closeFileModal(){ const m=$('#fview'); if(!m) return; m.querySelectorAll('video,audio').forEach(v=>v.pause()); if(m._url) setTimeout(()=>URL.revokeObjectURL(m._url),1000); m.remove(); }
+function closeFileModal(){ const m=$('#fview'); if(!m) return; if(typeof IVS!=='undefined' && IVS && IVS.m===m){ cancelAnimationFrame(IVS.raf); IVS=null; } m.querySelectorAll('video,audio').forEach(v=>v.pause()); if(m._url) setTimeout(()=>URL.revokeObjectURL(m._url),1000); m.remove(); }
 document.addEventListener('keydown', ev=>{ if(ev.key==='Escape' && $('#fview')){ ev.preventDefault(); ev.stopPropagation(); closeFileModal(); } }, true);
 
 /* ---- 8. Quick Notes (Milanote: quadro-raiz especial, popup no header com lista, contador; arrasta pra dentro e pra fora) ---- */
