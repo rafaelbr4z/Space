@@ -1005,3 +1005,28 @@ body.tpl-preview #stage{cursor:default}
 #fview .ivnav:hover{opacity:1;transform:scale(1.06)}
 #fview .ivnav svg{width:18px;height:18px}
 #fview .ivnav.prev{left:14px}#fview .ivnav.next{right:14px}
+
+/* ---- Move to Board (v0.9.8): painel ao lado do menu (Milanote: w-80, max-h-96) + aviso ---- */
+#cmenu .flyout.mtbp{width:320px;max-height:384px;padding:8px;flex-direction:column;gap:6px;overflow:hidden}
+#cmenu .sub.mtb:hover .mtbp,#cmenu .sub.mtb.open .mtbp{display:flex}
+#cmenu .flyout.mtbp.left{left:auto;right:calc(100% + 4px)}
+#cmenu .mtbs{display:flex;align-items:center;gap:8px;padding:0 10px;height:34px;border-radius:8px;background:var(--card-2);flex:none}
+#cmenu .mtbs .si svg{width:15px;height:15px;color:var(--ink-3);display:block}
+#cmenu .mtbq{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:13.5px}
+#cmenu .mtbq::placeholder{color:var(--ink-3)}
+#cmenu .mtbl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+#cmenu .mtbl button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;text-align:left;flex:none}
+#cmenu .mtbl button .lb{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmenu .mtbl button.hi:not(:hover){background:var(--card-2)}
+#cmenu .mtbi{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;font-weight:600;font-size:14px;background:var(--card-2);color:var(--ink);text-transform:uppercase}
+#cmenu .mtbi.col{background:var(--bc);color:#fff}
+#cmenu .mtbi.col.light{color:#1d1d1f}
+#cmenu .mtbi svg{width:17px;height:17px}
+#cmenu .mtbe{padding:16px 12px;text-align:center;color:var(--ink-2);font-size:13px}
+#mtbtoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:var(--r-pill);font-size:13px;font-weight:500;opacity:0;transition:.25s cubic-bezier(.19,1,.22,1);z-index:700;background:var(--glass-strong);color:var(--ink);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);box-shadow:0 0 0 .5px var(--glass-line),0 8px 30px rgba(0,0,0,.25)}
+#mtbtoast.show{opacity:1;transform:translateX(-50%)}
+#mtbtoast .mtl{font:inherit;font-weight:600;color:inherit;cursor:pointer;padding:0}
+#mtbtoast .mtl:hover{text-decoration:underline}
+#mtbtoast .mtx{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}
+#mtbtoast .mtx:hover{background:var(--card-2)}
+#mtbtoast .mtx svg{width:13px;height:13px}

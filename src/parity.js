@@ -26,7 +26,7 @@ function elMenuSections(fromToolbar){
   const it=(a,label,kbd,o={})=>({a,label,kbd,...o});
   const secs=[];
   if(!fromToolbar){
-    secs.push([ one&&one.type==='column'&&S.clip ? it('paste','Paste','⌘V') : null, it('cut','Cut','⌘X'), it('copy','Copy','⌘C'), canPasteStyles()?it('pstyle','Paste Styles','⌘⌥V'):null, it('dup','Duplicate','⌘D'), it('del','Move to Trash','⌫') ]);
+    secs.push([ one&&one.type==='column'&&S.clip ? it('paste','Paste','⌘V') : null, it('cut','Cut','⌘X'), it('copy','Copy','⌘C'), canPasteStyles()?it('pstyle','Paste Styles','⌘⌥V'):null, it('dup','Duplicate','⌘D'), els.some(mtbMovable)?{raw:mtbMenuItem()}:null, it('del','Move to Trash','⌫') ]);
     secs.push([ one&&RENAME_SEL[one.type] ? it('rename','Rename','↩') : null ]);
   }
   secs.push([
@@ -47,7 +47,7 @@ function elMenuSections(fromToolbar){
   if(one){ const c=one.created, m=one.modified; secs.push([{info:true,label: m&&m-c>60000 ? `Created ${fmtWhen(c)}, modified ${fmtWhen(m)}` : `Created ${fmtWhen(c)}`}]); }
   return secs.map(s=>s.filter(Boolean)).filter(s=>s.length);
 }
-function elMenuHtml(fromToolbar){ return elMenuSections(fromToolbar).map(sec=>sec.map(x=> x.info ? `<div class="meta">${esc(x.label)}</div>` : `<button data-a="${x.a}" class="${x.a==='del'?'danger':''}">${x.check!==undefined?`<span class="ck ${x.check?'on':''}">${ICONS.check}</span>`:''}<span class="lb">${esc(x.label)}</span>${x.kbd?`<span class="kbd">${x.kbd}</span>`:''}</button>`).join('')).join('<div class="vs"></div>'); }
+function elMenuHtml(fromToolbar){ return elMenuSections(fromToolbar).map(sec=>sec.map(x=> x.raw ? x.raw : x.info ? `<div class="meta">${esc(x.label)}</div>` : `<button data-a="${x.a}" class="${x.a==='del'?'danger':''}">${x.check!==undefined?`<span class="ck ${x.check?'on':''}">${ICONS.check}</span>`:''}<span class="lb">${esc(x.label)}</span>${x.kbd?`<span class="kbd">${x.kbd}</span>`:''}</button>`).join('')).join('<div class="vs"></div>'); }
 function openElementMenu(x, y, fromToolbar){ cmenu.innerHTML=elMenuHtml(fromToolbar); cmenu.classList.add('el-menu'); showCmenu({clientX:x,clientY:y}); }
 function runElAction(a){ const els=selEls(); const one=els.length===1?els[0]:null;
   switch(a){
