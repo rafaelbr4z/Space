@@ -21,7 +21,7 @@ function ivBoardImages(boardId){ const isImg=e=>e && e.type==='image' && !e.tras
   const out=[]; ivReadingOrder(canvas).forEach(({e})=>{ if(e.type==='column') listKids(e.id).forEach(k=>{ if(isImg(k)) out.push(k.id); }); else if(isImg(e)) out.push(e.id); });
   inboxKids(boardId).forEach(k=>{ if(isImg(k)) out.push(k.id); else if(k.type==='column') listKids(k.id).forEach(c=>{ if(isImg(c)) out.push(c.id); }); });
   return out; }
-function ivBoardOf(e){ let p=S.els[e.parentId]; while(p && p.type!=='board') p=S.els[p.parentId]; return p?p.id:null; }
+function ivBoardOf(e){ let p=S.els[e.parentId], g=0; while(p && p.type!=='board' && g++<500) p=S.els[p.parentId]; return p&&p.type==='board'?p.id:null; }
 
 var IVS=null; // estado do visualizador aberto
 function ivInit(m, e){

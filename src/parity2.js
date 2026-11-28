@@ -34,8 +34,21 @@ function attachDropTarget(ev,under){
 
 /* ---- 3. busca (Milanote BoardSearchPanel: quadros + inner hits, recentes, datas, filtro do quadro atual) ---- */
 const TYPE_IC={note:'sticky',image:'image',link:'link',column:'column',tasks:'tasks',task:'tasks',board:'board',swatch:'swatch',file:'file',line:'line',comment:'comment',table:'table',sketch:'sketch',doc:'doc',map:'map',drawing:'draw'};
-function hostBoardId(e){ let p=e; while(p){ if(p.section==='canvas'||p.section==='inbox') return p.parentId; p=S.els[p.parentId]; } return null; }
-function boardChain(id){ const out=[]; let b=S.els[id]; while(b){ out.unshift(b); b=S.els[b.parentId]; } return out; }
+function hostBoardId(e){ let p=e, g=0; while(p && g++<500){ if(p.section==='canvas'||p.section==='inbox') return p.parentId; p=S.els[p.parentId]; } return null; }
+// nunca roda para sempre: para se o caminho de pais der a volta (dado corrompido)
+function boardChain(id){ const out=[], seen=new Set(); let b=S.els[id]; while(b && !seen.has(b.id)){ seen.add(b.id); out.unshift(b); b=S.els[b.parentId]; } return out; }
+/* Conserto de "laço de pais": até a v0.9.7, arrastar uma coluna para cima de um quadro que estava dentro dela fazia a coluna
+   virar filha do quadro e o quadro continuar filho da coluna. Os dois sumiam da tela e qualquer código que sobe pelos pais
+   (busca, Move to Board) rodava para sempre até travar o app. Aqui o laço é desfeito: o cartão que estava "num quadro" volta
+   para o Unsorted do Home, com tudo o que tinha dentro. Devolve quantos laços consertou. */
+function repairParentLoops(){ let fixed=0; const safe=new Set();
+  for(const start of Object.values(S.els)){ const path=[], seen=new Set(); let e=start;
+    while(e && !safe.has(e.id) && !seen.has(e.id)){ seen.add(e.id); path.push(e); e=S.els[e.parentId]; }
+    if(e && seen.has(e.id)){ const loop=path.slice(path.indexOf(e)); const pick=loop.find(x=>x.section==='canvas'||x.section==='inbox')||loop[0];
+      pick.parentId=S.root; pick.section='inbox'; pick.index=-1-fixed; fixed++; }
+    path.forEach(x=>safe.add(x.id)); }
+  if(fixed){ renumber(S.root,'inbox'); console.warn('Space: repaired', fixed, 'parent loop(s); items are in Home > Unsorted'); }
+  return fixed; }
 function humanTime(sec){ if(sec<60) return 'Just now'; const m=Math.floor(sec/60); if(m<60) return m===1?'1 minute ago':m+' minutes ago'; const h=Math.floor(m/60); if(h<24) return h===1?'1 hour ago':h+' hours ago'; const d=Math.floor(h/24); if(d<2) return 'Yesterday'; if(d<7) return d+' days ago'; const w=Math.floor(d/7); if(d<30) return w===1?'1 week ago':w+' weeks ago'; const mo=Math.floor(d/30); if(d<365) return mo===1?'1 month ago':mo+' months ago'; const y=Math.floor(d/365); return y===1?'1 year ago':y+' years ago'; }
 function boardCounts(id){ const kids=Object.values(S.els).filter(k=>k.parentId===id&&!k.trashed&&(k.section==='canvas'||k.section==='inbox')&&k.type!=='line'); const g={}; kids.forEach(k=>{ const t=k.type==='image'?'image':k.type==='link'?'link':k.type==='board'?'board':k.type==='file'?'file':k.type==='column'?'column':'card'; g[t]=(g[t]||0)+1; }); const names={card:['card','cards'],image:['image','images'],link:['link','links'],board:['board','boards'],file:['file','files'],column:['column','columns']}; const parts=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+names[t][n===1?0:1]); return parts.length?parts.join(', '):'0 cards'; }
 function boardIconHtml(b){ const c=b.content; const bi=c.icon&&ICONS['bi_'+c.icon]; return `<span class="sb-ico${bi?' gl':''}" style="${b.color?`--bc:${b.color}`:''}">${bi?bi:c.emoji?esc(c.emoji):esc((c.title||'?').trim()[0]||'?')}</span>`; }
@@ -97,7 +110,7 @@ function applyFilter(){
   $('#stage').classList.toggle('filtering', !!on); document.body.classList.toggle('filtering', !!on);
   if(!on){ if(bar) bar.classList.remove('show'); return; }
   const hitSet=new Set(); Object.values(S.els).forEach(e=>{ if(alive(e) && (f.ids ? f.ids.includes(e.id) : filterMatch(e,f.q))) hitSet.add(e.id); });
-  const keep=new Set(hitSet); hitSet.forEach(id=>{ let p=S.els[id]; while(p && p.section!=='canvas' && p.section!=='inbox'){ p=S.els[p.parentId]; if(p) keep.add(p.id); } });
+  const keep=new Set(hitSet); hitSet.forEach(id=>{ let p=S.els[id], g=0; while(p && p.section!=='canvas' && p.section!=='inbox' && g++<500){ p=S.els[p.parentId]; if(p) keep.add(p.id); } });
   document.querySelectorAll('#world .el, #inbox-list .el').forEach(n=>{ const id=n.dataset.id; if(hitSet.has(id)) n.classList.add('fhit'); else if(!keep.has(id)) n.classList.add('fdim'); });
   if(bar){ bar.querySelector('.fq').textContent=f.q?`“${f.q}”`:'selected cards'; bar.querySelector('.fn').textContent=hitSet.size===1?'1 match':hitSet.size+' matches'; bar.classList.add('show'); }
 }
@@ -468,3 +481,4 @@ stage.addEventListener('pointerdown',ev=>{ if(!tplPrev) return; ev.stopImmediate
 { const tb=$('#tplbtn'); if(tb){ tb.innerHTML=ICONS.template+'<span>Templates</span>'; tb.addEventListener('pointerdown',ev=>ev.stopPropagation()); tb.addEventListener('dblclick',ev=>ev.stopPropagation());
   tb.onclick=()=>{ const open=$('#tplp'); if(open){ open.querySelector('.tpx').click(); return; } tplForced=S.cur; tplSel=null; tplPickerCheck(); }; } }
 stage.addEventListener('dblclick',ev=>{ if(tplPrev){ ev.stopImmediatePropagation(); ev.preventDefault(); } },true);
+window.__repair=repairParentLoops;

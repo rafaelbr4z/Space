@@ -27,7 +27,7 @@ const maxZ = pid => canvasKids(pid).reduce((m,e)=>Math.max(m,e.z||0),0);
 const countIn = (pid) => Object.values(S.els).filter(e => e.parentId===pid && !e.trashed && e.type!=='task').length;
 const typeWidth = t => t==='board'?BOARD_W : t==='swatch'?SWATCH_W : CARD_W;
 const isLine = e => e && e.type==='line';
-const boardOf = id => { let e=S.els[id]; while(e && e.type!=='board'){ e=S.els[e.parentId]; } return e; };
+const boardOf = id => { let e=S.els[id], g=0; while(e && e.type!=='board' && g++<500){ e=S.els[e.parentId]; } return e; };
 
 function mk(type, extra={}) {
   const base = {id:uid(), type, parentId:S.cur, section:'canvas', x:0, y:0, z:0, index:0, color:null, content:{}, created:Date.now()};
@@ -183,7 +183,7 @@ function render(){
   applyBoardBg();
   renderCrumbs(); applyView(); updHdr(); renderTools(); observeCanvas(); qlUpdate(); applyFilter(); renderQN(); tplPickerCheck();
 }
-function renderCrumbs(){ const chain=[]; let b=S.els[S.cur]; while(b){ chain.unshift(b); b=S.els[b.parentId]; } const c=$('#crumbs'); c.innerHTML=''; chain.slice(0,-1).forEach(b=>{ const x=document.createElement('button'); x.textContent=b.content.title||'Home'; x.onclick=()=>openBoard(b.id); c.appendChild(x); const s=document.createElement('span'); s.className='sep'; s.textContent='/'; c.appendChild(s); }); const t=$('#title'); if(document.activeElement!==t) t.textContent=S.els[S.cur]?.content.title||''; }
+function renderCrumbs(){ const chain=[]; let b=S.els[S.cur]; while(b && !chain.includes(b)){ chain.unshift(b); b=S.els[b.parentId]; } const c=$('#crumbs'); c.innerHTML=''; chain.slice(0,-1).forEach(b=>{ const x=document.createElement('button'); x.textContent=b.content.title||'Home'; x.onclick=()=>openBoard(b.id); c.appendChild(x); const s=document.createElement('span'); s.className='sep'; s.textContent='/'; c.appendChild(s); }); const t=$('#title'); if(document.activeElement!==t) t.textContent=S.els[S.cur]?.content.title||''; }
 function updHdr(){ $('#undo').disabled=!S.undo.length; $('#redo').disabled=!S.redo.length; }
 function openBoard(id, opt={}){ if(!alive(S.els[id])) return; if(id!==S.cur && !opt.nav){ S.nav.back.push(S.cur); if(S.nav.back.length>100) S.nav.back.shift(); S.nav.fwd=[]; } if(id!==S.cur && !opt.keepFilter) S.filter=null; S.sel.clear(); S.editing=null; S.cur=id; (S.meta.viewed||(S.meta.viewed={}))[id]=Date.now(); render(); save(); }
 function refreshEl(id){ const e=S.els[id]; if(!e) return; if(isLine(e)){ renderLines(); return; } nodesFor(id).forEach(n=>n.replaceWith(elNode(e))); renderLines(); }
@@ -486,7 +486,7 @@ $('#trashbtn').onclick=openTrash;
 /* ---- busca ---- */
 function textOf(e){ const c=e.content; return [c.html?.replace(/<[^>]+>/g,' '), c.title, c.caption, c.url, c.text, c.name, c.label, c.hex, c.query, c.preview?.title, c.rows?.flat().join(' ')].filter(Boolean).join(' ').toLowerCase(); }
 /* openSearch: ver parity2.js */
-function goTo(e){ let target=e; let section=e.section; let p=e; while(p && p.section==='list'){ p=S.els[p.parentId]; target=p; } const board = target.section==='inbox' ? S.els[target.parentId] : boardOf(target.parentId); if(board) openBoard(board.id); if(target.section==='inbox'){ S.inboxOpen=true; render(); } S.sel.clear(); S.sel.add(e.id); paintSel(); if(target.section==='canvas') centerOn(target); }
+function goTo(e){ let target=e; let section=e.section; let p=e, g=0; while(p && p.section==='list' && g++<500){ p=S.els[p.parentId]; target=p; } const board = target.section==='inbox' ? S.els[target.parentId] : boardOf(target.parentId); if(board) openBoard(board.id); if(target.section==='inbox'){ S.inboxOpen=true; render(); } S.sel.clear(); S.sel.add(e.id); paintSel(); if(target.section==='canvas') centerOn(target); }
 $('#search').onclick=openSearch;
 
 /* ---- apresentação ---- */
@@ -507,7 +507,7 @@ async function exportAll(){ closeModal(); toast('Preparing backup…'); const bl
 $('#io').onclick=()=>{ const n=Object.values(S.els).filter(e=>!e.trashed).length; modal(`<h2>Export</h2><p>Current board: <b>${esc(S.els[S.cur].content.title||'Home')}</b></p><div class="row"><button class="btn pri" id="epng">${ICONS.image} PNG</button><button class="btn pri" id="epdf">${ICONS.file} PDF</button><button class="btn" id="emd">${ICONS.ftext} Markdown</button><label class="chk"><input type="checkbox" id="esub" checked> include sub-boards in Markdown</label></div><h3>Full backup</h3><p>${n} items stored in this browser. The backup is a .json with everything, images and files included.</p><div class="row"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button><button class="btn danger" id="wipe">Reset Space (erase everything)</button></div>`);
   $('#epng').onclick=()=>{ closeModal(); exportPNG(); }; $('#epdf').onclick=()=>{ closeModal(); exportPDF(); }; $('#emd').onclick=()=>{ const md=boardToMd(S.cur,1,$('#esub').checked); closeModal(); saveOut(`${(S.els[S.cur].content.title||'board')}.md`, md); };
   $('#exp').onclick=exportAll; $('#imp').onclick=()=>$('#jsonpick').click(); $('#wipe').onclick=()=>{ modal(`<h2>Reset Space?</h2><p>All boards, cards and images stored in this browser will be removed and you get an empty Home. Export a backup first if you want to keep anything.</p><div class="row"><button class="btn pri" id="wy" style="background:var(--danger);color:#fff">Erase</button><button class="btn" id="wn">Cancel</button></div>`); $('#wy').onclick=async()=>{ await idb('doc','readwrite',st=>st.clear()); await idb('blobs','readwrite',st=>st.clear()); location.reload(); }; $('#wn').onclick=closeModal; }; };
-$('#jsonpick').addEventListener('change', async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return; try{ const d=JSON.parse(await f.text()); if(d.app!=='space') throw 0; await idb('blobs','readwrite',st=>st.clear()); for(const [id,b] of Object.entries(d.blobs||{})){ const r=await fetch(b.data); await putBlob(id, await r.blob()); } S.els=d.els; S.view=d.view||{}; S.cur=S.els[S.cur]?S.cur:S.root; S.blobUrls={}; S.undo=[]; S.redo=[]; closeModal(); render(); save(); toast('Backup imported'); }catch(e){ toast('Invalid file'); } });
+$('#jsonpick').addEventListener('change', async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return; try{ const d=JSON.parse(await f.text()); if(d.app!=='space') throw 0; await idb('blobs','readwrite',st=>st.clear()); for(const [id,b] of Object.entries(d.blobs||{})){ const r=await fetch(b.data); await putBlob(id, await r.blob()); } S.els=d.els; S.view=d.view||{}; S.cur=S.els[S.cur]?S.cur:S.root; S.blobUrls={}; S.undo=[]; S.redo=[]; migrate(); closeModal(); render(); save(); toast('Backup imported'); }catch(e){ toast('Invalid file'); } });
 
 
 /* ---- video, sketch, document, draw ---- */
@@ -661,9 +661,9 @@ function seed(){ const home=mk('board',{id:'home',parentId:null,section:'root',c
   const w=addBoard('Welcome to Space','hand','#4ebafd',40,40); applyTemplate(tpl('welcome'), w.id);
   const ex=addBoard('Example project','clapperboard','#ad6fff',200,40); applyTemplate(tpl('motion-plan'), ex.id);
   const mb=addBoard('Moodboard example','palette','#ff8d48',360,40); applyTemplate(tpl('moodboard'), mb.id); }
-function migrate(){ migrateParity(); ensureQN(); Object.values(S.els).forEach(e=>{ if(e.type==='link' && e.content.url && !e.content.preview) e.content.preview=basePreview(e.content.url); if(e.type==='column' && e.content.collapsed==null) e.content.collapsed=false; if(e.type==='board'){ e.content.emoji??=null; e.content.bg??=null; } if(e.type==='table' && !e.content.rows) e.content.rows=[['','',''],['','',''],['','','']]; if(e.type==='drawing' && !e.content.paths) e.content.paths=[]; }); }
+function migrate(){ migrateParity(); ensureQN(); S.loopsFixed=repairParentLoops(); Object.values(S.els).forEach(e=>{ if(e.type==='link' && e.content.url && !e.content.preview) e.content.preview=basePreview(e.content.url); if(e.type==='column' && e.content.collapsed==null) e.content.collapsed=false; if(e.type==='board'){ e.content.emoji??=null; e.content.bg??=null; } if(e.type==='table' && !e.content.rows) e.content.rows=[['','',''],['','',''],['','','']]; if(e.type==='drawing' && !e.content.paths) e.content.paths=[]; }); }
 async function boot(){ document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin', ICONS[b.dataset.icon])); try{ DB=await openDB(); let d=await idb('doc','readonly',st=>st.get('main')); if(d&&(d.gen||1)<GEN){ await idb('doc','readwrite',st=>st.clear()); await idb('blobs','readwrite',st=>st.clear()); d=null; } if(d&&d.els&&Object.keys(d.els).length){ S.els=d.els; S.view=d.view||{}; S.cur=d.els[d.cur]?d.cur:'home'; S.inboxOpen=!!d.inboxOpen; S.meta=Object.assign({viewed:{}},d.meta||{}); } else { seed(); save(); } }catch(e){ console.warn('IndexedDB unavailable',e); seed(); }
-  if(!S.els.home){ seed(); } migrate(); render(); syncThemeIcon(); setTimeout(lpvBackfill, 1500); }
+  if(!S.els.home){ seed(); } migrate(); render(); syncThemeIcon(); setTimeout(lpvBackfill, 1500); if(S.loopsFixed){ save(); setTimeout(()=>toast('Recovered hidden cards into Home › Unsorted'), 1200); } }
 boot();
 window.__space={S,render,save,mk,addEl,commit,view,applyView,canvasKids,listKids,inboxKids,openBoard,navBack,navFwd};
 })();
