@@ -1,7 +1,11 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
-- (nada ainda)
+- **Prévia de link de qualquer site** (paridade com o Milanote): no app, colar ou digitar um link de Behance, Pinterest, artigo, X etc. traz título, imagem, favicon e a descrição como legenda (menos em vídeo). Enquanto busca, um spinner aparece no lugar do ícone. A imagem e o ícone ficam guardados no Space, então a prévia aparece mesmo sem internet. Links antigos são completados sozinhos ao abrir o app; o que falhar tenta de novo em 3 dias. *Refresh preview* busca de novo sem apagar uma legenda que você escreveu.
+- Link direto de imagem (ou que responde com uma imagem) vira cartão de imagem, baixado para o Space. Imagem colada por endereço também é baixada.
+- *Add Image* no botão direito só aparece quando o link não tem imagem.
+- Só no app de desktop (o preview do claude.ai não acessa outros sites). Plugin novo: `tauri-plugin-http`.
+- Testes: `test/linkpv.mjs` (28); os testes antigos agora rodam de qualquer pasta (PDF de teste em `test/fixtures/`).
 
 ## v0.9.7 — 2026-10-14
 - **Atualização dentro do app**: o Space procura versão nova ao abrir e a cada 6 horas. Quando tem, aparece "Space x.y.z is available" com **Update** (baixa com barra de progresso, salva os quadros e reinicia) ou **Later**. Na janela de atalhos (**?**) aparece a versão e o botão *Check for Updates…*.

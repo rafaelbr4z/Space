@@ -33,7 +33,7 @@ function elMenuSections(fromToolbar){
     all(e=>e.type==='file'||isImgFull(e)) ? it('download', one&&one.type==='image'?'Download Original Image':all(e=>e.type==='image')?'Download Original Images':'Download') : null,
     one&&one.type==='file' ? it('openfile','Open File') : null,
     all(isImgFull) ? it('replace','Replace Image') : null,
-    one&&one.type==='link'&&!one.content.imgBlob ? it('addimg','Add Image') : null,
+    one&&one.type==='link'&&!one.content.imgBlob&&!one.content.pvBlob&&!(one.content.preview&&one.content.preview.image) ? it('addimg','Add Image') : null,
     one&&one.type==='link'&&one.content.url ? it('copylink','Copy Link Address') : null,
     all(e=>e.type==='image')&&!all(e=>e.content.transparent&&!isImgFull(e)) ? it('crop','Crop Image to Fit Dot Grid','',{check:!els[0].content.full}) : null ]);
   secs.push([ one&&one.type==='drawing'&&one.content.paths?.length ? it('svg','Download SVG') : null ]);
@@ -159,7 +159,7 @@ document.addEventListener('paste', async ev=>{ if(ev.target.isContentEditable ||
   const capT=selEls().filter(e=>CAPTION_TYPES.has(e.type)&&!e.content.showCaption); if((txt.trim()||html)&&capT.length){ commit(); capT.forEach(e=>{ e.content.caption=txt.trim(); e.content.showCaption=true; touch(e.id); }); render(); save(); return; }
   if(!txt.trim()&&!html) return;
   const tasks=parseTaskClip(txt); if(tasks){ commit(); const e=mk('tasks',{content:{title:''}}); putInboxTop(e); tasks.forEach((t,i)=>{ const k=mk('task',{parentId:e.id,section:'list',index:i,content:t}); S.els[k.id]=k; }); render(); save(); toast('To-do pasted into Unsorted'); return; }
-  const t=txt.trim(); if(/^https?:\/\/\S+$/i.test(t) && t.length<2000 && !/^mailto:/i.test(t)){ commit(); let e; if(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(t)) e=mk('image',{content:{blobId:null,url:t,w:0,h:0,caption:''}}); else { e=mk('link',{content:{url:t,title:'',preview:null}}); setLink(e,t,''); } putInboxTop(e); S.sel.clear(); render(); save(); toast('Link pasted into Unsorted'); return; }
+  const t=txt.trim(); if(/^https?:\/\/\S+$/i.test(t) && t.length<2000 && !/^mailto:/i.test(t)){ commit(); let e; if(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(t)) e=mk('image',{content:{blobId:null,url:t,w:0,h:0,caption:''}}); else { e=mk('link',{content:{url:t,title:'',preview:null}}); setLink(e,t,''); } putInboxTop(e); S.sel.clear(); render(); save(); if(e.type==='image') lpvLocalizeImage(e.id); toast('Link pasted into Unsorted'); return; }
   commit(); const body = html ? cleanHtml(html.replace(/<!--[\s\S]*?-->/g,'').replace(/<meta[^>]*>/gi,'')).replace(/(<p><br><\/p>\s*)+$/,'') : esc(t).split(/\n+/).map(l=>`<p>${l}</p>`).join('');
   const e=mk('note',{content:{html:body||esc(t)}}); putInboxTop(e); S.sel=new Set([e.id]); render(); save(); toast('Note pasted into Unsorted'); }, true);
 function pasteClipAt(pos){ if(!S.clip) return; commit(); S.sel.clear(); const items=S.clip; const canvasItems=items.filter(p=>p.e.section==='canvas'); let ox=0, oy=0; if(canvasItems.length){ const xs=canvasItems.map(p=>isLine(p.e)?Math.min(p.e.content.a.x,p.e.content.b.x):p.e.x), ys=canvasItems.map(p=>isLine(p.e)?Math.min(p.e.content.a.y,p.e.content.b.y):p.e.y); ox=snap(pos.x)-Math.min(...xs); oy=snap(pos.y)-Math.min(...ys); }
@@ -199,7 +199,7 @@ function newLinkCard(kind, pos){ commit(); const e=mk('link',{content:{url:'',ti
 function mapQueryFromUrl(u){ try{ const x=new URL(u); const q=x.searchParams.get('q')||x.searchParams.get('query'); if(q) return q; const m=x.pathname.match(/\/place\/([^/]+)/); if(m) return decodeURIComponent(m[1].replace(/\+/g,' ')); const c=x.pathname.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/); if(c) return c[1]+','+c[2]; }catch{} return u; }
 function commitLinkInput(inp){ const n=inp.closest('.el'); const e=S.els[n?.dataset.id]; if(!e) return; let v=inp.value.trim(); if(!v){ hardDelete(e.id); render(); save(); return; } const kind=e.content.kind||'link';
   if(kind==='map'){ e.type='map'; e.content={query:/^https?:\/\//i.test(v)?mapQueryFromUrl(v):v, url:/^https?:\/\//i.test(v)?v:''}; render(); save(); return; }
-  if(!/^https?:\/\//i.test(v)) v='https://'+v; setLink(e,v,''); render(); save(); }
+  if(!/^https?:\/\//i.test(v)) v='https://'+v; if(kind==='link' && LPV_IMG_RE.test(v)){ linkToImage(e,v); return; } setLink(e,v,''); render(); save(); }
 document.addEventListener('keydown', ev=>{ const inp=ev.target.closest?.('.el .lin'); if(!inp) return; if(ev.key==='Enter'){ ev.preventDefault(); commitLinkInput(inp); } else if(ev.key==='Escape'){ ev.preventDefault(); inp.value=''; commitLinkInput(inp); } ev.stopPropagation(); }, true);
 document.addEventListener('focusout', ev=>{ const inp=ev.target.closest?.('.el .lin'); if(!inp) return; setTimeout(()=>{ if(inp.isConnected && document.activeElement!==inp) commitLinkInput(inp); },0); });
 function embedFor(c){ if(IS_HOSTED||!c.url) return null; const p=parseUrl(c.url); try{ const u=new URL(c.url);

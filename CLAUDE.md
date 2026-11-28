@@ -16,7 +16,7 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, updater.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 

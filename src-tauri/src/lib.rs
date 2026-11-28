@@ -20,6 +20,8 @@ pub fn run() {
         // atualização dentro do app: baixa das Releases do repositório Space (assinado)
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // prévia de links (título, imagem, favicon de qualquer site): fetch sem CORS pela página
+        .plugin(tauri_plugin_http::init())
         .setup(|app| {
             let url = format!("http://localhost:{}", PORT).parse().expect("valid url");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))

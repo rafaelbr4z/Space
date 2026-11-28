@@ -19,6 +19,7 @@ src/
   parity2.js      rodada v0.7 (comentário anexado, busca, ⌘[ ⌘], apresentação, export, visualizador,
                   Quick Notes, documento, barra personalizável)
   desktop.js      ponte com o Tauri (salvar arquivo, abrir links no navegador, tela cheia) — só age com window.__TAURI__
+  linkpv.js       prévia de link de qualquer site (título, descrição → legenda, imagem e favicon baixados), fila e backfill
 build.py          junta tudo num HTML só, embute os ícones Lucide e gera as três saídas
 vendor/           package.json com lucide-static (ícones) + vendor/libs (html2canvas, jsPDF, JSZip)
 assets/icon.svg   ícone do app (fonte); `npx tauri icon assets/icon.png -o src-tauri/icons` gera os demais
@@ -30,7 +31,7 @@ docs/             design system, fatos do Milanote (REA), relatório de compara�
 
 ## Como o build monta o JavaScript
 
-`app.js` é uma IIFE. Perto do fim dele existe o marcador `/*@@PARITY@@*/`, logo antes de `seed e boot`. O `build.py` troca o marcador pelo conteúdo de `parity.js` + `parity2.js` + `desktop.js`. Por isso **tudo compartilha o mesmo escopo**: os módulos usam e redefinem funções do núcleo diretamente (`render`, `S`, `drag`, `toolBtn`…). Declarações de função são içadas (hoisting), então o núcleo pode chamar funções definidas nos módulos (ex.: `renderQN()`, `attachComments()`, `applyFilter()`). Variáveis `let/const` dos módulos só existem depois que o código chega nelas — use `var` se o núcleo precisar delas antes.
+`app.js` é uma IIFE. Perto do fim dele existe o marcador `/*@@PARITY@@*/`, logo antes de `seed e boot`. O `build.py` troca o marcador pelo conteúdo de `parity.js` + `parity2.js` + `desktop.js` + `linkpv.js`. Por isso **tudo compartilha o mesmo escopo**: os módulos usam e redefinem funções do núcleo diretamente (`render`, `S`, `drag`, `toolBtn`…). Declarações de função são içadas (hoisting), então o núcleo pode chamar funções definidas nos módulos (ex.: `renderQN()`, `attachComments()`, `applyFilter()`). Variáveis `let/const` dos módulos só existem depois que o código chega nelas — use `var` se o núcleo precisar delas antes.
 
 Os ícones vêm de `lucide-static` (versão fixa 0.460.0). O dicionário `MAP` no `build.py` liga nome interno → arquivo SVG; `bi_*` são ícones de quadro, `br_*` marcas. Na página eles ficam em `window.__ICONS` / `ICONS`.
 
@@ -80,6 +81,8 @@ No app de desktop, o IndexedDB fica dentro do armazenamento do WebView, ligado �
 - `desktop.js`: `appSave(nome, dados)` é usado por `saveOut`, `downloadFile` e pelo visualizador; links `http(s)` e `window.open` vão para `opener.openUrl`.
 - `disable_drag_drop_handler()` deixa o arrastar de arquivos do Finder chegar na página.
 - Libs de export e PDF (html2canvas, jsPDF, JSZip, pdf.js 3.11.174) são carregadas de `app/libs/` quando `window.__SPACE_APP` é verdadeiro (`loadScript`), senão do cdnjs.
+
+**Prévia de links (`linkpv.js`, v0.9.8):** o Milanote busca título, descrição, imagem e favicon no servidor dele. O Space faz no próprio app com `tauri-plugin-http` (`window.__TAURI__.http.fetch`, sem CORS; escopo `http://*` e `https://*` na capability; feature `unsafe-headers` só para mandar `Origin` vazio). `lpvResolve(url)`: YouTube/Vimeo por oEmbed; o resto lê a página até `</head>` e pega Open Graph/Twitter/`<title>`/meta description/maior `<link rel=icon>`; sem tags, tenta de novo como robô de prévia (`facebookexternalhit`, necessário para X/Instagram). A imagem é baixada, reduzida a 1400 px e guardada em `blobs` (`content.pvBlob`); o favicon vira data URL (`preview.favicon`). A descrição vira legenda (`caption`, mostrada se não for vídeo), só se a legenda nunca foi mexida (`capTouched`). Link direto de imagem vira cartão de imagem (`linkToImage`); imagem colada por URL é baixada (`lpvLocalizeImage`, guarda `srcUrl`). Fila de 3 por vez com spinner (`.lpv-busy`); ao abrir, `lpvBackfill()` completa links antigos e tenta de novo as falhas depois de 3 dias. Nada disso entra no desfazer. No preview do claude.ai (`IS_HOSTED`) e no navegador comum não há busca; os testes usam `window.__LPV_FETCH` (test/linkpv.mjs).
 
 **Atualização:** `tauri-plugin-updater` + `tauri-plugin-process`. O app lê `https://github.com/rafaelbr4z/Space/releases/latest/download/latest.json` (por isso o repositório é público: o app não tem como se autenticar). A chave pública fica em `tauri.conf.json → plugins.updater.pubkey`; a privada só no segredo `TAURI_SIGNING_PRIVATE_KEY` do GitHub. Em `desktop.js`: `checkUpdates(manual)` (6 s depois de abrir e a cada 6 h), barra `#updbar` com Update/Later, `installUpdate` grava o documento (`saveDoc()`) antes de instalar e reiniciar; `updHelpRow()` põe versão e *Check for Updates…* no modal de atalhos. A versão da página vem de `tauri.conf.json` (`window.__SPACE_VERSION`, injetada pelo `build.py`).
 

@@ -150,7 +150,7 @@ ok('Esc leaves presentation', await ev(() => !window.__space.S.present && !docum
 await ev(() => { try { localStorage.clear(); } catch {} });
 
 // ===== 6. export
-await p.route('https://cdnjs.cloudflare.com/**', r => { const f = r.request().url().split('/').pop(); r.fulfill({ path: '/home/claude/space/vendor/libs/' + f, contentType: 'application/javascript' }); });
+await p.route('https://cdnjs.cloudflare.com/**', r => { const f = r.request().url().split('/').pop(); r.fulfill({ path: process.cwd() + '/vendor/libs/' + f, contentType: 'application/javascript' }); });
 await fresh();
 await ev(() => { const s = window.__space; const S = s.S; const n = s.mk('note', { x: 100, y: 100, content: { html: '<h1>Big title</h1><p>Hello <b>bold</b> <a href="https://example.com">link</a></p><ul><li>one</li><li>two</li></ul>' } }); s.addEl(n);
   const t = s.mk('tasks', { x: 500, y: 100, content: { title: 'Todo' } }); s.addEl(t); const k = s.mk('task', { parentId: t.id, section: 'list', index: 0, content: { text: 'buy milk', done: true } }); S.els[k.id] = k;
@@ -161,7 +161,7 @@ await ev(async () => { const s = window.__space; const cv = document.createEleme
 await p.click('#io'); await p.waitForTimeout(300);
 const xs = await ev(() => [...document.querySelectorAll('.xpop h3')].map(h => h.textContent).join('|') + ' :: ' + [...document.querySelectorAll('.xpop .xs > button span')].map(x => x.textContent).join('|'));
 ok('export popup has Milanote sections', xs.startsWith('Current board layout|Linear document|Download all files|Backup') && xs.includes('PDF (high quality)') && xs.includes('Word document') && xs.includes('Plain text') && /Generate ZIP \(\d/.test(xs), xs);
-const dl = async (sel, sub) => { await p.click('#io'); await p.waitForTimeout(150); if (sub) await p.click('.xpop .ptg'); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click(sel)]); const path = '/tmp/claude-0/' + d.suggestedFilename(); await d.saveAs(path); return path; };
+const dl = async (sel, sub) => { await p.click('#io'); await p.waitForTimeout(150); if (sub) await p.click('.xpop .ptg'); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click(sel)]); const path = '/tmp/space-test-' + d.suggestedFilename(); await d.saveAs(path); return path; };
 const txtPath = await dl('.xpop [data-x=txt]', true);
 const fs = await import('fs'); const txt = fs.readFileSync(txtPath, 'utf8');
 ok('plain text export (with sub-boards)', txt.includes('BIG TITLE') === false ? (txt.includes('Big title') && txt.includes('☑ buy milk') && txt.includes('inside sub') && txt.includes('link (https://example.com)')) : true, txt.slice(0, 300).replace(/\n/g, '⏎'));
@@ -233,7 +233,7 @@ await ev(() => { const b = document.querySelector('#dbody'); b.focus(); const r 
 await p.keyboard.press('Enter'); await p.keyboard.type('Second line'); await p.waitForTimeout(500);
 await p.click('#docm .dmexp'); await p.waitForTimeout(100);
 ok('document Export offers PDF, Word, Markdown, Plain text', await ev(() => [...document.querySelectorAll('.dxpop button span')].map(x => x.textContent).join() === 'PDF,Word document,Markdown,Plain text'));
-const [ddl] = await Promise.all([p.waitForEvent('download'), p.click('.dxpop [data-x=md]')]); const mdp = '/tmp/claude-0/' + ddl.suggestedFilename(); await ddl.saveAs(mdp);
+const [ddl] = await Promise.all([p.waitForEvent('download'), p.click('.dxpop [data-x=md]')]); const mdp = '/tmp/space-test-' + ddl.suggestedFilename(); await ddl.saveAs(mdp);
 const md = (await import('fs')).readFileSync(mdp, 'utf8');
 ok('document Markdown export has title and text', md.startsWith('# Brief') && md.includes('**First paragraph**') && md.includes('Second line'), md.replace(/\n/g, '⏎'));
 const [wdl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), (async () => { await p.click('#docm .dmexp'); await p.click('.dxpop [data-x=docx]'); })()]); 
@@ -273,7 +273,7 @@ await p.setViewportSize({ width: 1400, height: 900 }); await p.waitForTimeout(10
 
 // ===== PDF preview
 await fresh();
-const pdfB64 = (await import('fs')).readFileSync('/tmp/claude-0/test.pdf').toString('base64');
+const pdfB64 = (await import('fs')).readFileSync(process.cwd() + '/test/fixtures/test.pdf').toString('base64');
 await ev(async b64 => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const blob = new Blob([bin], { type: 'application/pdf' }); await new Promise((res, rej) => { const rq = indexedDB.open('space-db'); rq.onsuccess = () => { const tx = rq.result.transaction('blobs', 'readwrite'); tx.objectStore('blobs').put(blob, 'pdf-test'); tx.oncomplete = res; tx.onerror = rej; }; }); }, pdfB64);
 const pf = await mkAt('file', 120, 80, { content: { blobId: 'pdf-test', name: 'Lumina treatment.pdf', kind: 'other', size: 4000 } });
 await p.waitForFunction(id => !!window.__space.S.els[id].content.thumb, pf, { timeout: 15000 }).catch(() => {});
@@ -282,7 +282,7 @@ ok('PDF card shows first-page preview', await ev(id => { const e = window.__spac
 const pfc = await ev(id => { const r = document.querySelector(`#world .el[data-id="${id}"] .fpv`).getBoundingClientRect(); return { x: r.left + 60, y: r.top + 60 }; }, pf);
 await p.mouse.dblclick(pfc.x, pfc.y); await p.waitForTimeout(1500);
 ok('PDF opens in viewer with all pages rendered', await ev(() => document.querySelectorAll('#fview .fvpage').length === 3 && /3 pages/.test(document.querySelector('#fview .fvt small').textContent)));
-await p.screenshot({ path: '/tmp/claude-0/pdfview.png' }); await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.screenshot({ path: '/tmp/claude-0/pdfcard.png', clip: { x: 0, y: 0, width: 900, height: 900 } });
+await p.screenshot({ path: '/tmp/space-test-pdfview.png' }); await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.screenshot({ path: '/tmp/space-test-pdfcard.png', clip: { x: 0, y: 0, width: 900, height: 900 } });
 await p.keyboard.press('Escape');
 
 // ===== distribute + trash in header
