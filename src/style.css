@@ -1030,3 +1030,12 @@ body.tpl-preview #stage{cursor:default}
 #mtbtoast .mtx{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}
 #mtbtoast .mtx:hover{background:var(--card-2)}
 #mtbtoast .mtx svg{width:13px;height:13px}
+
+/* ---- coluna como no Milanote (v0.9.8): título centralizado 17/25 px, contagem "3 cards" em cinza, respiro antes dos cartões,
+       botão de recolher no canto, só no hover. Medidas lidas do Milanote: topo 17 px, título + 4 px, contagem 12 px + 20 px. ---- */
+.el.column .ch{display:block;position:relative;padding:9px 0 4px}
+.el.column .ct{display:block;font-size:17px;line-height:25px;font-weight:600;letter-spacing:-.2px;text-align:center;padding:0 28px}
+.el.column .cc{position:absolute;top:0;right:0;margin:0;width:24px;height:24px;opacity:0;transition:opacity .12s}
+.el.column:hover .cc,.el.column.collapsed .cc,.el.column.sel .cc{opacity:1}
+.el.column .cn{font-size:12px;line-height:12px;color:var(--ink-3);text-align:center;padding:0 8px 20px;min-height:32px}
+.el.column.collapsed .cn{padding-bottom:8px;min-height:0}
