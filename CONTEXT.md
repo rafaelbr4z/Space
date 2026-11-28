@@ -36,15 +36,18 @@ Biblioteca pessoal de links, referências e imagens, organizada em quadros. Recu
 | 2026-10-14 | Trabalho na branch `feat-space-braz` (testes pelo preview); merge na `main` só quando o Braz aprovar a versão — é o merge que gera a atualização do app. |
 | 2026-10-13 | Importador do Milanote é a menor prioridade (dá para copiar e colar). |
 
-## Onde estamos (v0.9)
+## Onde estamos (atualizado em 2026-11-28)
 
-Paridade praticamente completa com o Milanote (70 itens iguais no relatório REA). Falta: busca de imagens (Pexels, precisa de internet e chave de API) e uma galeria de templates mais rica.
+- **v0.9.7** é a versão estável, instalada no Mac do Braz, com atualização automática pelas Releases deste repositório. Nenhuma mudança de código desde 14/10.
+- Paridade praticamente completa com o Milanote (70 itens iguais no relatório REA). Falta: busca de imagens (Pexels, precisa de internet e chave de API) e uma galeria de templates mais rica.
+- No Claude, o projeto se chama **GOAT SPACE**. O Braz está pensando em reunir os apps dele (Space, Goat Meet, Goat Finance, Goat Plugins) sob a marca GOAT Studio — ainda não decidido; o app continua se chamando Space.
 
 ## Roteiro
 
-1. App de Mac rodando no dia a dia (v0.8) → corrigir o que aparecer no uso real.
+1. Usar o app no dia a dia e corrigir o que aparecer (fase atual).
 2. Dados também numa pasta visível do computador (backup automático em arquivos).
 3. Pexels e templates.
-4. Marca e design system próprios do Braz (o glass atual é a base).
-5. Compartilhar um quadro online para o cliente ver, aprovar e comentar (conta/cadastro só se for necessário — decidir depois).
-6. Importador do Milanote.
+4. Extensão do Chrome para salvar coisas do navegador direto no Space.
+5. Marca e design system próprios do Braz (talvez dentro da marca GOAT Studio).
+6. Compartilhar um quadro online para o cliente ver, aprovar e comentar (conta/cadastro só se for necessário — decidir depois).
+7. Importador do Milanote.
