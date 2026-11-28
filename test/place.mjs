@@ -70,6 +70,17 @@ ok('works zoomed out (50%): same row, 40 world px apart, inside the view', ks[1]
 // arrastar a ferramenta e o botão direito continuam criando no ponto
 await fresh(); await p.mouse.click(700, 500, { button: 'right' }); await p.waitForTimeout(150); await p.click('#cmenu [data-t=note]'); await p.waitForTimeout(200); ks = await kids();
 ok('right-click > New Note still creates at the click point', Math.abs(ks[0].l - 700) <= 10 && Math.abs(ks[0].t - 500) <= 10, ks[0].l + ',' + ks[0].t);
+// Enter no título da coluna termina o título (não abre linha nova)
+await fresh(); await tool('column'); await p.keyboard.type('Refs'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+const en = await ev(() => { const S = window.__space.S; const cs = Object.values(S.els).filter(e => e.type === 'column' && e.parentId === S.cur); const t = document.querySelector('#world .el.column .ct'); return { n: cs.length, title: cs[0].content.title, text: t.textContent, br: t.querySelectorAll('br,div,p').length, lines: Math.round(t.getBoundingClientRect().height / 25), editing: S.editing, ce: t.isContentEditable }; });
+ok('Enter in a column title finishes the title: no new line, saved, editing ended', en.n === 1 && en.title === 'Refs' && en.text === 'Refs' && en.br === 0 && en.lines === 1 && !en.ce, JSON.stringify(en));
+await ev(() => { const s = window.__space; const c = Object.values(s.S.els).find(e => e.type === 'column' && e.parentId === s.S.cur); s.S.sel.clear(); s.S.sel.add(c.id); s.render(); }); await p.keyboard.press('Enter'); await p.waitForTimeout(120); await p.keyboard.type(' 2'); await p.keyboard.press('Shift+Enter'); await p.waitForTimeout(150);
+ok('Shift+Enter in a column title also finishes it', await ev(() => { const t = document.querySelector('#world .el.column .ct'); const S = window.__space.S; return t.textContent === 'Refs 2' && !t.isContentEditable && Object.values(S.els).find(e => e.type === 'column' && e.parentId === S.cur).content.title === 'Refs 2'; }));
+// outros títulos de uma linha seguem a mesma regra; nota continua com várias linhas
+await fresh(); await tool('board'); await p.keyboard.type('Brand'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+ok('Enter in a board title finishes it', await ev(() => { const S = window.__space.S; const b = Object.values(S.els).find(e => e.type === 'board' && e.parentId === S.cur); const t = document.querySelector('#world .el.board .bt'); return b.content.title === 'Brand' && !t.isContentEditable && S.cur === b.parentId; }));
+await fresh(); await tool('note'); await p.keyboard.type('one'); await p.keyboard.press('Enter'); await p.keyboard.type('two'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+ok('Enter in a note still makes a new line', await ev(() => { const S = window.__space.S; const n = Object.values(S.els).find(e => e.type === 'note' && e.parentId === S.cur); return /one/.test(n.content.html) && /two/.test(n.content.html) && /<(div|p|br)/.test(n.content.html.replace(/^<p>/, '')); }));
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await b.close();
 for (const r of res) console.log(r[0], r[1], r[2] ? '— ' + r[2] : '');
