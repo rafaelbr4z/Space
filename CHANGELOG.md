@@ -1,6 +1,7 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- **Seleção de texto não escapa mais do campo.** No app instalado, uma seleção de texto podia cobrir o quadro inteiro (faixas azuis em cima de vários cartões, como se tudo estivesse selecionado). Duas correções: o texto dos cartões deixa de ser selecionável no motor do app instalado (faltava a forma `-webkit-` da regra), e uma trava devolve qualquer seleção para dentro do campo que está sendo editado, ou a desfaz se nada estiver em edição. Ainda não publicado: o Braz pediu para ver antes.
 - O repositório no GitHub passou a se chamar **goat-space** (antes, Space). O app passa a procurar atualizações no endereço novo; o antigo continua redirecionando.
 
 ## v0.9.9 — 2026-11-29

@@ -444,6 +444,23 @@ function saveField(f){ const n=f.closest('.el'); const e=S.els[n.dataset.id]; if
   if(isAlias(e) && key==='title'){ /* nome próprio do atalho; vazio volta a acompanhar o original */ if(val===aliasView(e).content.title) return; commit(); if(val) e.content.title=val; else delete e.content.title; touch(e.id); save(); setTimeout(()=>{ if(S.editing!==e.id) refreshEl(e.id); },0); return; }
   if(e.content[key]===val) return; commit(); e.content[key]=val; touch(e.id); save(); if(e.type==='board') setTimeout(()=>aliasRefreshFor(e.id),0); if(e.type==='board' && key==='title'){ const ico=n.querySelector('.ico'); if(ico && !e.content.cover && !e.content.emoji) ico.textContent=(val||'?').trim()[0]||'?'; } }
 function cleanHtml(h){ const d=document.createElement('div'); d.innerHTML=h; d.querySelectorAll('script,style,iframe,object,embed').forEach(x=>x.remove()); const okClass=new Set(['small','callout','center','cl','done','ind1','ind2','ind3','ind4']); const okPrefix=c=>c.startsWith('tc-')||c.startsWith('hl-'); d.querySelectorAll('*').forEach(x=>{ [...x.attributes].forEach(a=>{ if(a.name.startsWith('on')) x.removeAttribute(a.name); if(a.name==='style'){ x.removeAttribute('style'); } if(a.name==='class'){ const cls=[...x.classList].filter(c=>okClass.has(c)||okPrefix(c)); if(cls.length) x.className=cls.join(' '); else x.removeAttribute('class'); } if(!['href','target','style','class','data-board'].includes(a.name)) x.removeAttribute(a.name); }); if((x.tagName==='SPAN'||x.tagName==='FONT')&&!x.attributes.length){ x.replaceWith(...x.childNodes); } }); return d.innerHTML.replace(/<div><br><\/div>/g,'<p><br></p>').trim(); }
+/* Seleção de texto só existe dentro do campo que está sendo editado. Se o navegador criar uma seleção que sai dele
+   (Select All ou Shift+clique no WebKit do app instalado pegavam o quadro inteiro), ela é trazida de volta para o campo;
+   sem campo em edição, é desfeita. Menus, janelas e o editor de documento ficam de fora. */
+let selFixing=false;
+function selGuard(){ if(selFixing) return; const s=getSelection(); if(!s || !s.rangeCount || s.isCollapsed) return;
+  const el=n=>n&&(n.nodeType===1?n:n.parentElement); const A=s.anchorNode, F=s.focusNode, ea=el(A), ef=el(F);
+  const inCanvas=e=>!!e && !e.closest('#modal,.pop,#docm,#fview,#lightbox') && !!e.closest('#stage,#inbox,#hdr,#tools');
+  if(!inCanvas(ea) && !inCanvas(ef)) return;
+  const act=document.activeElement; if(act && (act.tagName==='INPUT'||act.tagName==='TEXTAREA')) return;
+  const EA=ea&&ea.closest('[contenteditable="true"]'), EF=ef&&ef.closest('[contenteditable="true"]'); if(EA && EA===EF) return;   // seleção normal, dentro de um campo só
+  const h=(act&&act.isContentEditable&&act.closest('[contenteditable="true"]')) || null;   // sem campo em edição não sobra seleção nenhuma
+  selFixing=true; try{ if(!h){ s.removeAllRanges(); }
+    else { const inA=h.contains(A), inF=h.contains(F); const r=document.createRange(); r.selectNodeContents(h);
+      if(inA!==inF){ const keep=inA?[A,s.anchorOffset]:[F,s.focusOffset], other=inA?F:A; if(h.compareDocumentPosition(other)&Node.DOCUMENT_POSITION_PRECEDING) r.setEnd(keep[0],keep[1]); else r.setStart(keep[0],keep[1]); }
+      s.removeAllRanges(); s.addRange(r); }
+  } finally { setTimeout(()=>{ selFixing=false; },0); } }
+document.addEventListener('selectionchange', selGuard);
 document.addEventListener('focusout', ev=>{ const f=ev.target; if(f.dataset?.f && f.isContentEditable){ saveField(f); } if(f.closest?.('.task .tx')){ const t=S.els[f.closest('.task').dataset.tid]; if(t && t.content.text!==f.textContent.trim()){ commit(); t.content.text=f.textContent.trim(); save(); } } if(S.editing && f.closest(`.el[data-id="${S.editing}"]`)) setTimeout(()=>{ const a=document.activeElement; if(!a?.closest?.(`.el[data-id="${S.editing}"]`) && !a?.closest?.('#tools') && !a?.closest?.('#docm,.pop') && !document.querySelector('#docm') && !$('#modal').classList.contains('open')) stopEdit(); },0); if(f.id==='title'){ const b=S.els[S.cur]; const v=f.textContent.trim(); if(b && b.content.title!==v){ commit(); b.content.title=v; save(); renderCrumbs(); } } });
 document.addEventListener('dblclick', ev=>{ if(ev.target.closest('.rz')||Date.now()-(lastRz.done||0)<600) return; if(ev.target.closest('.ql,.lin')) return; const n=ev.target.closest('.el'); if(!n){ if(S.draw) return; if(ev.target.closest('#stage') && !ev.target.closest('#zoomhud,#lines,#tplbtn')){ const p=toWorld(ev.clientX,ev.clientY); commit(); const e=mk('note'); e.x=snap(p.x-20); e.y=snap(p.y-20); addEl(e); S.sel.clear(); S.sel.add(e.id); render(); save(); startEdit(e.id,'.body'); } return; }
   const e=S.els[n.dataset.id]; if(!e) return; ev.preventDefault();
