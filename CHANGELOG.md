@@ -1,6 +1,9 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+
+## v0.9.8 — 2026-11-29
+- **O app instalado passa a se chamar Goat Space**, com o ícone novo (mosaico de quatro cartões). Os dados continuam no mesmo lugar: o identificador do app não mudou. Quem atualizar por dentro do app continua com o arquivo `Space.app` na pasta Aplicativos; para trocar o nome do arquivo, baixe o `.dmg` novo uma vez.
 - **Backup automático em arquivo** (app de desktop): uma vez por dia, com o app aberto, o Goat Space grava sozinho uma cópia completa (quadros, cartões e imagens) em **Documentos › Goat Space Backups**, com a data no nome (`goat-space-2026-11-29.json`). Guarda os cinco mais recentes, não grava de novo se nada mudou, e o arquivo é o mesmo do *Export backup*: volta pelo *Import a file*. O perfil mostra quando foi o último e tem o botão **Show the backup folder**. Se o arquivo não puder ser gravado, o perfil avisa. As versões automáticas dentro do app continuam como estavam.
 - **Templates: poucos e bons.** A galeria e o seletor do canto passam a mostrar três templates refeitos, cada um diferente do outro e sem nada por cima de nada: **Moodboard** (seis quadros de tamanhos diferentes, paleta, palavras-chave, tipografia e referência de motion), **Storyboard** (seis planos em linha, cada um com quadro 16:9, ação e câmera com tempo) e **Project plan** (briefing, etapas em to-do, pessoas e um quadro para cada fase). Os espaços de imagem já vêm na proporção certa, com o aviso *Double-click to add an image*. As 37 categorias antigas saíram da vista (muitas saíam iguais); *My templates* continua. Sem fotos de exemplo por enquanto.
 - **Perfil pela bolinha no canto direito** da barra de cima (foto ou inicial), no lugar de clicar no nome do Space. Saíram do perfil a lixeira (contagem e botão) e a data do cartão mais antigo.

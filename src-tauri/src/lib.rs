@@ -1,4 +1,4 @@
-//! Space — casca de desktop (Tauri 2).
+//! Goat Space — casca de desktop (Tauri 2).
 //!
 //! O app inteiro é a página web gerada por `build.py` (pasta `app/`). Ela é servida em
 //! http://localhost:PORT pelo plugin localhost — e não pelo protocolo tauri:// — por dois motivos:
@@ -30,7 +30,7 @@ pub fn run() {
         .setup(|app| {
             let url = format!("http://localhost:{}", PORT).parse().expect("valid url");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-                .title("Space")
+                .title("Goat Space")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(900.0, 600.0)
                 // deixa o arrastar-e-soltar de arquivos do Finder chegar na página (HTML5 drop)

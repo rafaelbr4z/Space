@@ -1,4 +1,4 @@
-# Space
+# Goat Space
 
 Quadros visuais pessoais, no estilo do Milanote: notas, links, imagens, arquivos, colunas, listas e linhas soltos num canvas infinito. Feito para ser a biblioteca pessoal de referências, links e imagens do Rafael Braz, sem limite de itens e com tudo guardado no próprio computador.
 
@@ -8,17 +8,19 @@ Quadros visuais pessoais, no estilo do Milanote: notas, links, imagens, arquivos
 
 ## Instalar (Mac)
 
-1. Baixe o `Space_x.y.z_aarch64.dmg` em **github.com/rafaelbr4z/Space/releases**.
-2. Abra o `.dmg` e arraste o **Space** para **Aplicativos**.
+1. Baixe o `Goat.Space_x.y.z_aarch64.dmg` em **github.com/rafaelbr4z/Space/releases**.
+2. Abra o `.dmg` e arraste o **Goat Space** para **Aplicativos**.
 3. O app ainda não é assinado pela Apple. Na primeira vez, se o macOS disser que o app "está danificado" ou "não pode ser aberto", rode no Terminal:
    ```
-   xattr -cr /Applications/Space.app
+   xattr -cr "/Applications/Goat Space.app"
    ```
    e abra de novo. (Alternativa: botão direito no app → **Abrir**.)
 
-Depois da primeira instalação o app se atualiza sozinho: ele procura versões novas ao abrir (e a cada 6 horas) e mostra "Space x.y.z is available" com o botão **Update**. Também dá para procurar na mão em **?** → *Check for Updates…*.
+Depois da primeira instalação o app se atualiza sozinho: ele procura versões novas ao abrir (e a cada 6 horas) e mostra "Goat Space x.y.z is available" com o botão **Update**. Também dá para procurar na mão em **?** → *Check for Updates…*.
 
-No Windows: rode o instalador `Space_x.y.z_x64-setup.exe`. Se o SmartScreen avisar, clique em *Mais informações → Executar assim mesmo*.
+O app se chamava **Space** até a v0.9.7. Quem atualizou por dentro do app continua com o arquivo `Space.app` na pasta Aplicativos (o nome e o ícone de dentro já são Goat Space, e os dados são os mesmos); para trocar também o nome do arquivo, baixe o `.dmg` novo uma vez e substitua. O identificador (`com.rafaelbraz.space`) não mudou, então os dados ficam onde estavam.
+
+No Windows: rode o instalador `Goat.Space_x.y.z_x64-setup.exe`. Se o SmartScreen avisar, clique em *Mais informações → Executar assim mesmo*.
 
 ## Usar
 

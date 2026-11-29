@@ -67,8 +67,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         with:
           tagName: v__VERSION__
-          releaseName: Space v__VERSION__
-          releaseBody: 'Primeira instalação no Mac: arraste o Space para Aplicativos e rode no Terminal: xattr -cr /Applications/Space.app — depois disso o app se atualiza sozinho.'
+          releaseName: Goat Space v__VERSION__
+          releaseBody: 'Primeira instalação no Mac: arraste o Goat Space para Aplicativos e rode no Terminal: xattr -cr "/Applications/Goat Space.app" — depois disso o app se atualiza sozinho. Quem já tem o Space instalado só precisa clicar em Update dentro do app.'
           releaseDraft: false
           args: ${{ matrix.args }}
 
