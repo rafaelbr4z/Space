@@ -1,6 +1,9 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- **Perfil pela bolinha no canto direito** da barra de cima (foto ou inicial), no lugar de clicar no nome do Space. Saíram do perfil a lixeira (contagem e botão) e a data do cartão mais antigo.
+- **Backup dentro do perfil**: *Export backup*, *Import a file*, *Restore a version…* e *Reset Goat Space…*, um embaixo do outro. O painel de exportar (seta para baixo) ficou só com exportar e compartilhar.
+- **Mais espaço nos painéis** (perfil e exportar), seguindo uma regra única que agora está no Design System: 20px de margem, 20px entre blocos, botões empilhados de 36px com 8px entre eles.
 - **Empurrar vizinhos, versão nova** (como o Milanote 3.46 está fazendo):
   - duas ou mais alturas mudando ao mesmo tempo são resolvidas juntas, de cima para baixo; antes um cartão podia parar em cima do outro;
   - **desfazer e refazer não empurram mais**: cada cartão volta exatamente para onde estava salvo;

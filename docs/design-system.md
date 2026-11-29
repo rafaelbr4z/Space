@@ -38,6 +38,11 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 - **Versões** (`.snapl`): lista simples, linha com hover `control`; o botão Restore pede um segundo clique e vira `action`.
 - **Cartão de local**: mapa em imagem de 176px, pino `#ff3b30` com sombra, crédito pequeno no canto, nome em 600 e endereço em `text-2` 12px. No escuro o mapa recebe filtro de inversão; sem mapa, fundo `control` com pontilhado.
 
+## Espaço (29/11): nada apertado
+Escala 4 · 8 · 12 · 16 · 20 · 24 · 32, em `--sp-1` a `--sp-8` no fim do `style.css`, mais `--row-h: 36px`. Em painéis e popovers: 20px de margem interna; 20px entre blocos (com fio quando muda de assunto); 8px do título de seção ao conteúdo; 12px do texto aos botões; botões de ação empilhados, largura inteira, 36px de altura e 8px entre eles (nunca três na mesma linha); linhas de menu com 36px; ação perigosa por último, separada, vermelha e sem fundo. Janelas de instrução: 32px de margem.
+- **Perfil** (`.pop.profpop`, 320px): abre pela bolinha `#me` (28px, última à direita na barra). Números, *Edit profile* e *Browser extension* lado a lado, e a seção Backup com os botões empilhados. A lixeira não aparece no perfil.
+- **Exportar** (`.pop.xpop`, 304px): seções com 16px em cima e embaixo, linhas de 36px; termina em Share.
+
 ## Tarefas: label e lembrete (29/11)
 - **Chips da tarefa**: a linha embaixo do texto junta a data e as labels, com 6px entre elas e quebra de linha quando não cabe. A label usa a mesma pílula dos cartões (20px, raio 10, 11,5/600, cor da label). Com lembrete, a data ganha um sino de 12px na frente.
 - **Lembrete no calendário**: linha embaixo da hora, sino de 16px + seletor de 30px em `card-2` (raio 7). Sem data fica a 45%. Com lembrete escolhido, uma linha de 11,5px em `text-2` diz quando ele funciona.

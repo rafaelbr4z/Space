@@ -104,7 +104,7 @@ await p.fill('#welname', 'Ana'); await p.click('#welgo'); await p.waitForTimeout
 ok('after the welcome, the extension step opens by itself', await modalOpen() && await ev(() => document.querySelector('.capset h2')?.textContent === 'Save from your browser'));
 await p.click('#capdone'); await p.waitForTimeout(150);
 ok('Do this later closes it', !(await modalOpen()));
-await p.click('#hdr .brand'); await p.waitForTimeout(250);
+await p.click('#me'); await p.waitForTimeout(250);
 const pb = await ev(() => [...document.querySelectorAll('.profpop button')].map(x => x.textContent));
 ok('profile has a Browser extension button', pb.includes('Browser extension'), pb.join(','));
 await p.screenshot({ path: 'test/capture-profile.png' });

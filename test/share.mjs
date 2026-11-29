@@ -67,8 +67,8 @@ ok('the Export panel offers to share the open board', await ev(() => !!document.
 await p.screenshot({ path: 'test/share-panel.png' });
 const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('[data-x="share"]')]);
 ok('sharing from the panel saves the open board', dl2.suggestedFilename() === 'Client project.goatspace.json');
-await p.keyboard.press('Escape'); await p.click('#io'); await p.waitForTimeout(300);
-const [dl3] = await Promise.all([p.waitForEvent('download'), p.click('[data-x="backup"]')]); await dl3.saveAs('/tmp/goat-backup-test.json'); const bk = JSON.parse(fs.readFileSync('/tmp/goat-backup-test.json', 'utf8'));
+await p.keyboard.press('Escape'); await p.click('#me'); await p.waitForTimeout(300);
+const [dl3] = await Promise.all([p.waitForEvent('download'), p.click('.profpop [data-pa="export"]')]); await dl3.saveAs('/tmp/goat-backup-test.json'); const bk = JSON.parse(fs.readFileSync('/tmp/goat-backup-test.json', 'utf8'));
 ok('the full backup now carries link preview images too', ['blobpic1', 'blobprev1', 'blobother'].every(k => bk.blobs[k]) && !bk.kind, Object.keys(bk.blobs).join());
 ok('a file that is not from Goat Space is refused', await (async () => { fs.writeFileSync('/tmp/goat-bad.json', '{"hello":1}'); await p.setInputFiles('#jsonpick', '/tmp/goat-bad.json'); await p.waitForTimeout(300); return /Invalid file/.test(await ev(() => document.querySelector('#toast').textContent)); })());
 ok('no page errors', errs.length === 0, errs.join(' | '));

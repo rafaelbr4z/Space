@@ -158,6 +158,7 @@ const p3 = await (await b.newContext({ viewport: { width: 1200, height: 800 } })
 await p3.addInitScript(() => { const log = window.__tn = { asked: 0, sent: [] }; const any = () => new Proxy(function () { }, { get: (_t, k) => k === 'then' ? undefined : any(), apply: () => Promise.resolve(undefined) });
   const T = { event: { listen: () => Promise.resolve(() => { }), emit: () => Promise.resolve() }, notification: { isPermissionGranted: async () => log.asked > 0, requestPermission: async () => { log.asked++; return 'granted'; }, sendNotification: o => { log.sent.push(o); } } };
   window.__TAURI__ = new Proxy(T, { get: (t, k) => k in t ? t[k] : any() }); });
+await p3.clock.setFixedTime(new Date(2026, 11, 10, 10, 0, 0));   // hora fixa: sem isso o teste falhava depois das 17h (a data de hoje vale 17:00)
 await p3.goto(url); await p3.waitForTimeout(1500);
 const tk = await p3.evaluate(() => { const s = window.__space, S = s.S; const Lx = s.mk('tasks', { parentId: S.root, x: 300, y: 300, z: 3, content: { title: 'Today' } }); S.els[Lx.id] = Lx; const k = s.mk('task', { parentId: Lx.id, section: 'list', index: 0, content: { text: 'Call the client', done: false } }); S.els[k.id] = k; s.render(); return k.id; });
 await p3.click(`.task[data-tid="${tk}"] .due`); await p3.waitForTimeout(250);

@@ -1314,3 +1314,39 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 #modal .box.capask h2{font-size:24px;margin:0 0 10px}
 #modal .box.capask p{font-size:14.5px;line-height:1.55;color:var(--text-2);text-wrap:pretty}#modal .box.capask p b{color:var(--text);font-weight:600}
 #modal .box.capask .row{justify-content:flex-end;margin-top:26px}
+
+/* ================= Espaço (29/11, pedido do Braz: nada apertado) =================
+   Escala: 4 · 8 · 12 · 16 · 20 · 24 · 32. Em painéis e popovers:
+   - margem interna do painel 20; entre blocos 20 (com um fio quando muda de assunto);
+   - título de seção até o conteúdo 8 a 10; texto até os botões 12;
+   - botões empilhados 36 de altura com 8 entre eles; linhas de menu 36 de altura. */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--row-h:36px}
+/* bolinha do perfil, última à direita na barra de cima */
+#me{flex:none;width:30px;height:30px;margin-left:var(--sp-2);padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:box-shadow .12s}
+#me .pav.me{width:28px;height:28px;font-size:12.5px}
+#me:hover{box-shadow:0 0 0 2px var(--control-hover)}#me:focus-visible{outline:0;box-shadow:0 0 0 2px var(--accent-c)}
+#hdr .brand{cursor:default}
+/* perfil */
+.pop.profpop{width:320px;padding:var(--sp-5);display:grid;gap:var(--sp-5);max-height:calc(100vh - 76px);overflow-y:auto;box-sizing:border-box;white-space:normal}
+.profpop .prh{gap:var(--sp-3)}
+.profpop .prg{gap:var(--sp-2)}
+.profpop .pst{padding:var(--sp-3);gap:2px;border-radius:12px}
+.profpop .prl{font-size:13px}
+.profpop .prb{gap:var(--sp-2);flex-wrap:nowrap}
+.profpop .prb button{flex:1 1 0;height:var(--row-h);font-size:13px}
+.profpop .prs{display:grid;gap:var(--sp-2);padding-top:var(--sp-5);border-top:.5px solid var(--glass-line)}
+.profpop .prs h3{margin:0;font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.profpop .prs p{margin:2px 0 var(--sp-1);font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.profpop .prs button{width:100%;height:var(--row-h);border-radius:10px;background:var(--control);color:var(--text);font-size:13px;font-weight:500;justify-content:center}
+.profpop .prs button:hover{background:var(--control-hover)}
+.profpop .prs button.dz{background:none;color:var(--danger);margin-top:var(--sp-1)}
+.profpop .prs button.dz:hover{background:color-mix(in srgb,var(--danger) 12%,transparent)}
+/* painel de exportar */
+.pop.xpop{width:304px;padding:var(--sp-2) var(--sp-3)}
+.xpop .xs{padding:var(--sp-4) 0;display:grid;gap:2px}
+.xpop h3{margin:0 var(--sp-2) var(--sp-2);color:var(--text-2)}
+.xpop .xs > button{height:var(--row-h);padding:0 var(--sp-2);gap:var(--sp-3)}
+.xpop .ptg{padding:var(--sp-2) var(--sp-2) var(--sp-3);font-size:13px}
+.xpop .pex{margin:0 var(--sp-2) var(--sp-3);font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.xpop .xrow{padding:0 var(--sp-1);gap:var(--sp-2)}
+.pop.xpop .xrow button{height:var(--row-h);padding:0 var(--sp-3);font-size:13px;border-radius:10px}
