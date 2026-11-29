@@ -1260,17 +1260,24 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .wel .welmark{width:44px;height:44px;justify-self:center}
 
 /* ---- extensão do navegador: passo de configuração ---- */
-#modal .box.capbox{width:min(520px,94vw)}
-.capset{display:grid;gap:14px}.capset h2{margin:0}.capset p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.5}
-.capsteps{margin:0;padding:0;list-style:none;counter-reset:cs;display:grid;gap:8px}
-.capsteps li{counter-increment:cs;position:relative;padding:10px 12px 10px 44px;border-radius:12px;background:var(--control);font-size:13px;line-height:1.5;color:var(--text-2)}
-.capsteps li::before{content:counter(cs);position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--text);font-weight:600;font-size:12px;display:grid;place-items:center}
-.capsteps li b{color:var(--text);font-weight:600}.capsteps code{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--surface);color:var(--text)}
-.capsteps li{display:flex;align-items:center;gap:12px}.capsteps li>span{flex:1;min-width:0}
-.capsteps .btn.sm{flex:none;height:28px;padding:0 12px;font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--glass-line)}
+#modal .box.capbox{width:min(580px,94vw);padding:32px 32px 28px}
+#modal .capset{display:block}#modal .capset h2{margin:0 0 10px;font-size:24px}
+#modal .capset .caplead{margin:0 0 24px;text-wrap:pretty;max-width:48ch;color:var(--text-2);font-size:14.5px;line-height:1.55}.capset .caplead b{color:var(--text);font-weight:600}
+.capsteps{margin:0;padding:0;list-style:none;counter-reset:cs}
+.capsteps li{counter-increment:cs;display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-top:.5px solid var(--glass-line)}
+.capsteps li:last-child{border-bottom:.5px solid var(--glass-line)}
+.capsteps li::before{content:counter(cs);flex:none;width:28px;height:28px;border-radius:50%;background:var(--control);color:var(--text);font-weight:600;font-size:13px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.capsteps li>span{flex:1;min-width:0;padding-top:3px}
+.capsteps li b{display:block;color:var(--text);font-weight:600;font-size:14.5px;line-height:1.4}
+.capsteps li em{display:block;text-wrap:pretty;margin-top:3px;font-style:normal;color:var(--text-2);font-size:13.5px;line-height:1.5}
+.capsteps code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:2px 6px;border-radius:6px;background:var(--control);color:var(--text)}
+#modal .capsteps .btn.sm{flex:none;align-self:center;height:30px;padding:0 14px;font-size:13px;background:var(--control);color:var(--text)}
+#modal .capsteps .btn.sm:hover{background:var(--card-3)}
+#modal .capset .capnote{margin:18px 0 0;text-wrap:pretty;color:var(--text-2);font-size:12.5px;line-height:1.55}
+.capfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px}
 .capst{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)}
-.capst i{width:9px;height:9px;border-radius:50%;background:var(--text-3)}.capst.on i{background:#34c759}.capst.on{color:var(--text)}
-.capset .row{justify-content:flex-end}.capset .btn.pri,#capyes{background:var(--action);color:var(--on-action)}
+.capst i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--text-3)}.capst.on i{background:#34c759}.capst.on{color:var(--text)}
+.capset .row{justify-content:flex-end;flex-wrap:nowrap}.capset .btn.pri,#capyes{background:var(--action);color:var(--on-action)}
+@media (max-width:520px){#modal .box.capbox{padding:24px 20px}.capsteps li{flex-wrap:wrap}.capsteps li>span{flex:1 1 calc(100% - 44px)}#modal .capsteps .btn.sm{margin-left:44px}.capfoot{flex-direction:column;align-items:stretch}.capset .row{justify-content:flex-end}}
 .profpop .prb button{flex:1 1 40%}
 
-.capset .capnote{font-size:12px;color:var(--text-3);margin:0}
