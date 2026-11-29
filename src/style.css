@@ -1170,3 +1170,37 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 #trashbtn.tdock.over span{color:#fff}
 #app.present #trashbtn,body.docmode #trashbtn{display:none}
 @media (max-width:700px){#trashbtn.tdock{width:52px}#trashbtn.tdock span{display:none}}
+
+/* ---- galeria de templates ---- */
+#modal .box.gal{width:min(1080px,94vw);height:min(760px,88vh);padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.gal .galh{display:flex;align-items:center;gap:14px;padding:16px 16px 12px 22px;border-bottom:.5px solid var(--separator)}
+.gal .galh h2{margin:0;font-size:17px;flex:none}
+.gal #galq{flex:1;height:32px;border-radius:980px;border:0;background:var(--control);color:var(--text);padding:0 14px;font:inherit;font-size:13px;outline:none;min-width:0}
+.gal #galq:focus{box-shadow:0 0 0 2px var(--accent-c)}
+.gal .galx{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-2);flex:none}
+.gal .galx:hover{background:var(--control)}.gal .galx svg{width:16px;height:16px}
+.gal .galb{display:flex;min-height:0;flex:1}
+.gal .galn{width:212px;flex:none;overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:1px;border-right:.5px solid var(--separator)}
+.gal .galn button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:13px;text-align:left;color:var(--text)}
+.gal .galn button small{color:var(--text-3);font-size:11.5px}
+.gal .galn button:hover{background:var(--control)}
+.gal .galn button.on{background:var(--select-fill);box-shadow:inset 0 0 0 1.5px var(--accent-c)}
+.gal .galn hr{border:0;border-top:.5px solid var(--separator);margin:6px 4px}
+.gal .galg{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-content:start}
+.gal .galc{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 .5px var(--hairline);text-align:left;min-width:0}
+.gal .galc:hover{box-shadow:0 0 0 2px var(--accent-c)}
+.gal .galt{display:block;height:112px;border-radius:8px;background:var(--canvas);overflow:hidden;padding:8px}
+.gal .galt svg{width:100%;height:100%;display:block}
+.gal .galt rect{fill:var(--control-hover)}
+.gal .galt rect.t-column{fill:var(--column);stroke:var(--text-3);stroke-width:6;stroke-opacity:.5}
+.gal .galt rect.t-image{fill:var(--text-3);opacity:.5}
+.gal .galt rect.t-swatch{fill:var(--accent-c);opacity:.7}
+.gal .galt rect.t-board{fill:var(--accent-c);opacity:.45}
+.gal .galc b{font-size:13px;font-weight:600;line-height:1.3}
+.gal .gald{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:6px;display:none;place-items:center;background:var(--glass-pop);color:var(--text-2)}
+.gal .galc:hover .gald{display:grid}.gal .gald svg{width:13px;height:13px}
+.gal .gale{grid-column:1/-1;padding:40px 12px;text-align:center;color:var(--text-2);font-size:13.5px;line-height:1.5}
+#tplp .tpmore{width:100%;height:30px;margin-top:6px;border-radius:980px;color:var(--accent-c);font-size:13px;font-weight:500}
+#tplp .tpmore:hover{background:var(--control)}
+.gal .galt rect{fill:var(--text-3);opacity:.5}
+.gal .galt rect.t-column{fill:var(--control);opacity:1;stroke-opacity:.7}

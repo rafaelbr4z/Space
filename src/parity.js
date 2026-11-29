@@ -29,7 +29,7 @@ function elMenuSections(fromToolbar){
     secs.push([ one&&one.type==='column'&&S.clip ? it('paste','Paste','⌘V') : null, it('cut','Cut','⌘X'), it('copy','Copy','⌘C'), canPasteStyles()?it('pstyle','Paste Styles','⌘⌥V'):null, it('dup', els.filter(isAlias).length===1?'Duplicate This Shortcut':'Duplicate','⌘D'), els.filter(isAlias).length===1?it('dupboard','Duplicate the Board It Links To'):null, els.some(mtbMovable)?{raw:mtbMenuItem()}:null, it('del','Move to Trash','⌫') ]);
     secs.push([ one&&RENAME_SEL[one.type] ? it('rename','Rename','↩') : null ]);
   }
-  secs.push([ isAlias(one) ? it('findorig','Find Original Board') : null, one&&one.type==='board' ? it('mkalias','Create a Shortcut to This Board') : null, isBoardish(one) ? it('copyboard','Copy a Link to This Board') : null ]);
+  secs.push([ isAlias(one) ? it('findorig','Find Original Board') : null, one&&one.type==='board' ? it('mkalias','Create a Shortcut to This Board') : null, isBoardish(one) ? it('copyboard','Copy a Link to This Board') : null, isBoardish(one) ? it('savetpl','Save as Template') : null ]);
   secs.push([
     all(e=>e.type==='file'||isImgFull(e)) ? it('download', one&&one.type==='image'?'Download Original Image':all(e=>e.type==='image')?'Download Original Images':'Download') : null,
     one&&one.type==='file' ? it('openfile','Open File') : null,
@@ -55,7 +55,7 @@ function runElAction(a){ const els=selEls(); const one=els.length===1?els[0]:nul
     case 'paste': return pasteIntoColumn(one.id);
     case 'cut': return cutSel(); case 'copy': return copySel(); case 'pstyle': return pasteStyles(); case 'dup': return duplicate(); case 'del': return delSel();
     case 'rename': return startEdit(one.id, RENAME_SEL[one.type]);
-    case 'findorig': return aliasFindOriginal(one); case 'mkalias': return aliasCreateFor(one); case 'copyboard': return aliasCopyLink(one); case 'dupboard': return duplicateLinked();
+    case 'findorig': return aliasFindOriginal(one); case 'savetpl': return tplSaveBoard(one.id); case 'mkalias': return aliasCreateFor(one); case 'copyboard': return aliasCopyLink(one); case 'dupboard': return duplicateLinked();
     case 'download': return els.forEach(downloadOriginal);
     case 'openfile': return openFileModal(one);
     case 'replace': pickFor=one?one.id:els[0].id; return $('#filepick').click();
