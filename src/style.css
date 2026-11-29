@@ -1254,3 +1254,7 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .el.map .ma{font-size:12px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .el.map .mtiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}}
 :root[data-theme="dark"] .el.map .mtiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+
+/* ---- marca Goat Space (29/11): mosaico de quatro cartões, um vermelho ---- */
+#hdr .brand .bmark{width:18px;height:18px;flex:none;display:block;color:var(--text)}
+.wel .welmark{width:44px;height:44px;justify-self:center}

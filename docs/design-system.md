@@ -38,5 +38,11 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 - **Versões** (`.snapl`): lista simples, linha com hover `control`; o botão Restore pede um segundo clique e vira `action`.
 - **Cartão de local**: mapa em imagem de 176px, pino `#ff3b30` com sombra, crédito pequeno no canto, nome em 600 e endereço em `text-2` 12px. No escuro o mapa recebe filtro de inversão; sem mapa, fundo `control` com pontilhado.
 
-## Marca (em aberto)
-Três propostas aguardando escolha do Braz no canvas "Space — 3 marcas para escolher": **Goat Board** (família Goat, branco/preto/ponto `#ff4a2b`, Nohemi), **Tela** (cobalto `#2f3cf0` sobre papel `#f6f1e7`, Bricolage Grotesque) e **Acervo** (grafite `#16171a` com lima `#c8f031`, IBM Plex Mono). A escolhida troca nome, ícone, `accent` e a fonte de título; o gerador das pranchas está em `docs/brand/gen-propostas.py`.
+## Marca: Goat Space (decidida em 29/11)
+- Nome: **Goat Space**, da família Goat (Goat Meet, Goat Finance). Ideia: um lugar seu onde as coisas soltas se juntam.
+- Ícone: mosaico de quatro cartões num quadro de 120, duas colunas (46 e 34), respiro de 6 entre todas as peças, canto de 24% do lado menor. Três cartões na cor da tinta e um vermelho no alto à direita. No ícone de app o desenho ocupa 78% do quadrado (raio 27).
+- Cores da marca: tinta `#0a0a0a`, branco `#ffffff`, sinal `#ff4a2b` (só a peça vermelha; não é cor de ação). Em uma cor só, a peça vermelha fica da cor das outras.
+- Na interface: o desenho aparece no canto de cima em 18px, com os cartões em `text` e a peça em `#ff4a2b`. O azul `accent` continua sendo a cor de seleção e ação.
+- Letra do nome: Nohemi 600 (a do Goat Meet); na falta, Outfit ou a fonte do sistema.
+- Arquivos: `docs/brand/GoatSpace-icone-claro.svg`, `GoatSpace-icone-escuro.svg`, `GoatSpace-formas.svg` e o gerador `gen-icone.py`. Prancha: https://claude.ai/artifact/37FTsQLCUiq1xCyb2Li4nU
+- Pendente para a versão do app: `productName` e ícones do instalador no Tauri; acabamento em vidro (render do Braz no C4D).

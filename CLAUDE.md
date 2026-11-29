@@ -28,6 +28,7 @@ npx tauri dev | npx tauri build
 - A tela de boas-vindas não abre sozinha quando `navigator.webdriver` é verdadeiro (testes); chame `window.__spaceProf.welcome()`.
 - Templates da galeria são gerados por nome em `templates.js` (`tgBuild`): estrutura própria em `TX`, senão cai num arquétipo (moodboard, brief, plano, storyboard, mapa…). Categoria/nome novo: só acrescentar em `TPL_CATS`.
 - Chaves `snap:…` na loja `doc` do IndexedDB são as versões automáticas; `main` é o documento.
+- O app se chama **Goat Space** desde 29/11 (antes, Space). Na interface o nome é Goat Space; nomes internos (`space-db`, `window.__space`, repositório, `productName` do Tauri) continuam `Space` de propósito: trocar o `productName` ou o identificador muda o app instalado e só entra na versão que o Braz mandar publicar.
 - Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza.
 - `S.els` tem elementos que não são cartões (`qnroot`, `labeldef`, `parentId:null`): filtre por tipo/seção ao varrer tudo.
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.

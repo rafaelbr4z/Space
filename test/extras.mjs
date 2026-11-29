@@ -15,7 +15,7 @@ const ev = (f, a) => p.evaluate(f, a);
 // ---- boas-vindas e perfil ----
 ok('welcome does not pop up under automation', await ev(() => !document.querySelector('#modal').classList.contains('open')));
 await ev(() => window.__spaceProf.welcome(false)); await p.waitForTimeout(200);
-ok('welcome asks for name, Space name and photo', await ev(() => !!document.querySelector('#welname') && !!document.querySelector('#welspace') && !!document.querySelector('#welfile') && /Welcome to Space/.test(document.querySelector('.wel h2').textContent)));
+ok('welcome asks for name, Space name and photo', await ev(() => !!document.querySelector('#welname') && !!document.querySelector('#welspace') && !!document.querySelector('#welfile') && /Welcome to Goat Space/.test(document.querySelector('.wel h2').textContent)));
 await p.screenshot({ path: 'test/welcome.png' });
 await p.fill('#welname', 'Braz'); await p.waitForTimeout(80);
 ok('Space name fills itself from the name', await ev(() => document.querySelector('#welspace').value === "Braz's Space"));
@@ -70,6 +70,8 @@ keys = await ev(() => window.__spaceSnap.keys());
 ok('old versions are pruned: 14 days, 6 recent', keys.filter(k => k.startsWith('snap:d:')).length === 14 && keys.filter(k => k.startsWith('snap:r:')).length === 6, keys.length + ' keys');
 ok('the newest daily survives pruning', keys.includes('snap:d:' + await ev(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })));
 await p.reload(); await p.waitForTimeout(1300);
+ok('header shows the Goat Space mark: three cards and a red one', await ev(() => { const m = document.querySelector('#hdr .brand .bmark'); return !!m && m.querySelectorAll('rect').length === 4 && m.querySelector('rect:last-child').getAttribute('fill') === '#ff4a2b' && m.getBoundingClientRect().width === 18; }));
+ok('page title is Goat Space', await ev(() => document.title === 'Goat Space'));
 ok('profile and main document survive a reload', await ev(([m]) => window.__space.S.meta.profile?.space === 'Goat Space' && !!window.__space.S.els[m] && document.querySelector('#hdr .brand span').textContent === 'Goat Space', [mark]));
 // ---- cartão de local ----
 const mk = (q, extra) => ev(([q, extra]) => { const s = window.__space, S = s.S; let bd = Object.values(S.els).find(e => e.type === 'board' && e.content.title === 'Places'); if (!bd) { bd = s.mk('board', { parentId: 'home', x: 7000, y: 7000, z: 1, content: { title: 'Places', cover: null, emoji: null, bg: null } }); S.els[bd.id] = bd; }
