@@ -81,8 +81,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band"><div class="wrap hero">
   <div>
     <h1>O Space já faz 41 de 51 recursos do Milanote igual. Faltam 6, e 4 estão pela metade.</h1>
-    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 28/11, 22h: entrou o atalho de quadro (criar atalho, achar o original, duplicar o atalho ou o quadro ligado, copiar link). Editar imagem e remover fundo saíram da lista por decisão sua. A prévia de links está pronta e vai ser testada no app quando ele for publicado.</p>
-    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 392 testes automáticos passando. Clique numa barra ou num filtro para ver só aquela parte.</p>
+    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 28/11, 23h: entraram o atalho de quadro e a data de entrega nas tarefas (chip, calendário e hora). Editar imagem e remover fundo saíram da lista por decisão sua. A prévia de links está pronta e vai ser testada no app quando ele for publicado.</p>
+    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 425 testes automáticos passando. Clique numa barra ou num filtro para ver só aquela parte.</p>
   </div>
   <div class="meter" aria-label="Resumo da paridade">
     <div class="big"><b id="pct">–</b><span id="pctl"></span></div>
@@ -135,7 +135,7 @@ const A=[
   ['Arquivo','Ícone ou cartão; áudio e vídeo com Loop e Autoplay; PDF com prévia.','ok'],
   ['Quadro','Cor, ícone, renomear, contagem de itens.','ok'],
   ['Coluna','Título centralizado e contagem de itens como no Milanote, Enter termina o título; cor clara, recolher, converter em quadro.','ok'],
-  ['To-do list','Na 3.46 cada tarefa mostra chips: data de entrega, responsável, label e reação. No Space a tarefa tem só o texto e o check.','part',1],
+  ['To-do list','Data de entrega feita: chip na tarefa com calendário, hora e cores (no prazo, hoje, atrasada). Ainda não tem label em cada tarefa nem lembrete da data. Responsável e reação são de equipe e ficam de fora.','part',1],
   ['Linha','Curva, pontas, tracejado, espessura, rótulo, alça rápida.','ok'],
   ['Cor (swatch)','Cor custom, modo de exibição, legenda.','ok'],
   ['Comentário','Anexar ao cartão, Detach, recolher.','ok'],
@@ -187,7 +187,6 @@ const A=[
   ['Compartilhar, convidar, notificações, responsável','Colaboração; fora até o item 6 do roteiro.','out']]}
 ];
 const NEXT=[
- ['Data nas tarefas','O chip de data de entrega (responsável fica de fora).'],
  ['Sons e ícones animados','Os dois são motion e som de interface. Aqui o seu olho manda.'],
  ['Templates seus','Convert to Template e uma galeria maior.'],
  ['Conectar IA pelo MCP','Eu ler e escrever no Space direto, como o Milanote faz agora.'],

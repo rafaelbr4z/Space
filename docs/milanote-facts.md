@@ -52,3 +52,11 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 - Diferença combinada com o Braz: no Space o atalho novo nasce à direita do original, alinhado pelo topo, 40 px de espaço, sem sobrepor.
 - Não confirmado: posição e desenho exatos do selo (o CSS não vem nos source maps). No Space ele fica no canto inferior esquerdo do ícone.
 
+## Data de entrega nas tarefas (3.46, lido em 28/11/2026)
+- Na tarefa: `showDueDate`, `dueDate`, `hasDueDateTime`, `dueReminder`, `dueReminderTimestamp`. A ferramenta "Due date" (com uma tarefa em edição) liga/desliga `showDueDate`; ao ligar abre o popup; desligar zera tudo.
+- Chip: sem data "Set due date"; com data "Due " + dia em minúscula: today / tomorrow / yesterday, senão "31 Dec" (com ano se for outro ano) + " (17:00)" quando tem hora (formato 24h por padrão; 12h vira "9am"/"9:30pm"). Vencida hoje com hora: "Due 2 hours ago".
+- Cores do chip: concluída = normal; atrasada = error; hoje = warning; futura = success. Atrasada = passou da hora (com hora) ou passou do dia (sem hora). Sino na frente quando tem lembrete.
+- Popup (29 unidades de largura, embaixo do chip, centrado): calendário do mês (react-calendar, 6 semanas fixas, dias da semana com uma letra, semana começa no domingo em en-US, passado desabilitado), "Add due time…" / campo de hora + "Clear", e lembrete (No reminder, When it's due, 10 minutes before, 1 hour before, 9:00 the day it's due / the day before).
+- Data nova sem hora vale 17:00. Clicar no dia já marcado tira a data e deixa o popup aberto. As mudanças são temporárias enquanto o popup está aberto e viram um passo de desfazer ao fechar. Backspace/Delete com o chip selecionado remove.
+- No Space: sem lembrete (não há notificações); hora sempre em 24h no chip.
+

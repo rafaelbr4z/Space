@@ -16,12 +16,12 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
 ## Cuidados
-- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js` e `alias.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
+- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js` e `due.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
 - Nunca escreva `while(e){ e=S.els[e.parentId] }` sem guarda: um laço de pais nos dados trava o app inteiro (aconteceu em 28/11). Use `boardChain` ou um contador/Set.
 - Antes de trocar o nó de um cartão, o campo em edição precisa ser salvo: `render()`/`refreshEl()` já chamam `flushEdit()`. Se trocar nós por outro caminho (`replaceWith`, `innerHTML`), chame também.
 - Atalho de quadro é `type:'alias'` com `content.linkTo`. Onde o código pergunta "é quadro?" para desenhar, abrir, soltar ou contar, use `isBoardish(e)`/`boardEnter(e)`/`physId(id)`; onde varre filhos (copiar, apagar, exportar), **não** siga `linkTo` (vira laço).

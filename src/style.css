@@ -1103,3 +1103,37 @@ body.tpl-preview #stage{cursor:default}
 .el.column .items .el.alias .alb svg{width:11px;height:11px}
 .el.alias.missing .ico{opacity:.45;filter:grayscale(1)}
 .el.alias.missing .bt{color:var(--ink-2)}
+
+/* ---- Data de entrega nas tarefas: chip embaixo do texto e calendário ---- */
+.task .tb{flex:1;min-width:0}
+.task .chips{margin:4px 0 2px;display:flex}
+.task .due{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11.5px;font-weight:500;line-height:1;background:var(--card-2);color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:box-shadow .12s}
+.task .due.ph{color:var(--ink-3)}
+.task .due.future{background:rgba(52,199,89,.16);color:color-mix(in srgb,#34c759 60%,var(--ink))}
+.task .due.today{background:rgba(255,159,10,.2);color:color-mix(in srgb,#ff9f0a 62%,var(--ink))}
+.task .due.overdue{background:rgba(255,69,58,.16);color:color-mix(in srgb,#ff453a 70%,var(--ink))}
+.task .due.sel{box-shadow:0 0 0 2px var(--sel)}
+.pop.duepop{padding:12px}
+.pop.duepop button{min-width:0;height:auto;padding:0;gap:0;justify-content:center}
+.pop.duepop .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pop.duepop .dh .ml{font-size:13px;font-weight:600}
+.pop.duepop .dh .nav{width:28px;height:28px;border-radius:7px;color:var(--ink-2)}
+.pop.duepop .dh .nav svg{width:16px;height:16px}
+.pop.duepop .dh .nav:hover:not(:disabled){background:var(--card-2);color:var(--ink)}
+.pop.duepop .dh .nav:disabled{opacity:.25;cursor:default}
+.pop.duepop .dw,.pop.duepop .dg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.pop.duepop .dw span{font-size:11px;font-weight:600;color:var(--ink-3);padding:4px 0}
+.pop.duepop .dd{height:34px;border-radius:50%;font-size:13px;font-variant-numeric:tabular-nums;justify-self:center;width:34px}
+.pop.duepop .dd:hover:not(:disabled):not(.on){background:var(--card-2)}
+.pop.duepop .dd.out{color:var(--ink-3)}
+.pop.duepop .dd.past{color:var(--ink-3);opacity:.45;cursor:default}
+.pop.duepop .dd.now{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.pop.duepop .dd.on{background:var(--accent);color:#fff;font-weight:600;box-shadow:none}
+.pop.duepop .dt{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:.5px solid var(--glass-line);min-height:30px}
+.pop.duepop .dt i{display:grid;place-items:center;color:var(--ink-2)}
+.pop.duepop .dt i svg{width:16px;height:16px}
+.pop.duepop .dt .addt{gap:8px;justify-content:flex-start;width:100%;height:30px;padding:0 8px;margin:0 -8px;border-radius:7px;color:var(--ink-2);font-size:13px}
+.pop.duepop .dt .addt:hover{background:var(--card-2);color:var(--ink)}
+.pop.duepop .dt .tin{flex:none;height:28px;padding:0 8px;border-radius:7px;border:0;background:var(--card-2);color:var(--ink);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;color-scheme:light dark}
+.pop.duepop .dt .clr{margin-left:auto;color:var(--accent);font-size:13px;height:28px;padding:0 6px}
+.pop.duepop .dt .clr:hover{text-decoration:underline}
