@@ -58,5 +58,5 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 - Cores do chip: concluída = normal; atrasada = error; hoje = warning; futura = success. Atrasada = passou da hora (com hora) ou passou do dia (sem hora). Sino na frente quando tem lembrete.
 - Popup (29 unidades de largura, embaixo do chip, centrado): calendário do mês (react-calendar, 6 semanas fixas, dias da semana com uma letra, semana começa no domingo em en-US, passado desabilitado), "Add due time…" / campo de hora + "Clear", e lembrete (No reminder, When it's due, 10 minutes before, 1 hour before, 9:00 the day it's due / the day before).
 - Data nova sem hora vale 17:00. Clicar no dia já marcado tira a data e deixa o popup aberto. As mudanças são temporárias enquanto o popup está aberto e viram um passo de desfazer ao fechar. Backspace/Delete com o chip selecionado remove.
-- No Space: sem lembrete (não há notificações); hora sempre em 24h no chip.
+- No Space: sem lembrete (não há notificações); hora sempre em 24h no chip. Diferença pedida pelo Braz: o "Set due date" já aparece embaixo de toda tarefa aberta com texto (sem ligar pela barra), e Enter no título do to-do vai para a primeira tarefa.
 

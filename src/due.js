@@ -1,17 +1,22 @@
 /* ---- Data de entrega nas tarefas — paridade com o Milanote 3.46 (element/chipsPanel/chips/DueDateChip,
    task/pills/assignment/dueDate, assignmentUiUtils) ----
-   Na tarefa: content.showDue (o chip aparece), content.due (timestamp ou null), content.dueTime (tem hora marcada).
-   A ferramenta "Due date" aparece na barra quando o cursor está numa tarefa; ela liga/desliga o chip. O chip abre o
-   calendário. Sem lembretes (o Milanote avisa por notificação; o Space não tem notificações). */
+   Na tarefa: content.due (timestamp ou null), content.dueTime (tem hora marcada) e content.showDue.
+   Diferente do Milanote (pedido do Braz): toda tarefa com texto e ainda aberta já mostra "Set due date" embaixo,
+   sem precisar ir na barra. showDue===false esconde o chip daquela tarefa; true mantém mesmo concluída.
+   A ferramenta "Due date" da barra (cursor numa tarefa) liga/desliga o chip. O chip abre o calendário. Sem lembretes (o Milanote avisa por notificação; o Space não tem notificações). */
 const DUE = { POP_W:290, HOUR:17 };        // popover com 29 unidades de grade; sem hora marcada vale 17:00
 let dueSel=null;                           // chip selecionado com o calendário aberto: {tid, pop, month, dirty}
 let dueFocus=null;                         // tarefa com o cursor (para a ferramenta da barra)
+function dueShown(t){ const c=t.content; if(c.showDue===true) return true; if(c.showDue===false) return false; return !!(c.text||'').trim() && !c.done; }
+/* Enter no título do to-do: cursor na primeira tarefa (cria uma se a lista estiver vazia). */
+function tasksFocusFirst(listId){ let k=listKids(listId)[0]; if(!k){ commit(); k=mk('task',{parentId:listId,section:'list',index:0}); S.els[k.id]=k; render(); save(); }
+  const tx=document.querySelector(`.task[data-tid="${k.id}"] .tx`); if(!tx) return; tx.focus(); const r=document.createRange(); r.selectNodeContents(tx); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
 const dueDay0 = d => { const x=new Date(d); x.setHours(0,0,0,0); return x; };
 const dueSameDay = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
 
 /* overdue: passou da hora (com hora marcada) ou passou do dia (sem hora). Tarefa concluída nunca fica atrasada. */
 function dueClass(t, now=new Date()){
-  const c=t.content; if(!c.showDue || !c.due) return ''; if(c.done) return 'completed';
+  const c=t.content; if(!c.due) return ''; if(c.done) return 'completed';
   const d=new Date(c.due), passed=d<now, today=dueSameDay(d,now);
   if((passed && c.dueTime) || (passed && !today)) return 'overdue';
   return today ? 'today' : 'future';
@@ -26,7 +31,7 @@ function dueText(t, now=new Date()){
   const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   return 'Due '+day+(c.dueTime ? ` (${hm})` : '');
 }
-function dueChipHtml(t){ const c=t.content; if(!c.showDue) return ''; return `<div class="chips"><button class="due ${dueClass(t)}${c.due?'':' ph'}${dueSel&&dueSel.tid===t.id?' sel':''}" data-due="${t.id}">${esc(dueText(t))}</button></div>`; }
+function dueChipHtml(t){ const c=t.content; if(!dueShown(t)) return ''; return `<div class="chips"><button class="due ${dueClass(t)}${c.due?'':' ph'}${dueSel&&dueSel.tid===t.id?' sel':''}" data-due="${t.id}">${c.due?'':`<i>${ICONS.calendar}</i>`}${esc(dueText(t))}</button></div>`; }
 /* Atualiza o chip sem redesenhar o cartão (não perde o cursor da tarefa). */
 function dueRowSync(tid){ const t=S.els[tid]; document.querySelectorAll(`.task[data-tid="${tid}"] .tb`).forEach(tb=>{ tb.querySelector('.chips')?.remove(); if(t) tb.insertAdjacentHTML('beforeend', dueChipHtml(t)); }); }
 
@@ -35,17 +40,17 @@ function dueCur(){ const id=dueSel ? dueSel.tid : dueFocus; return id && S.els[i
 function dueTools(t){
   const tid=dueCur(); if(!tid || S.draw || S.editing) return false;
   t.appendChild(toolBtn('dueback','Done','check',{cls:'back',title:'Stop editing (Esc)'})); t.appendChild(sep());
-  t.appendChild(toolBtn('duedate','Due date','calendar',{on:!!S.els[tid].content.showDue, title:'Set due date'}));
+  t.appendChild(toolBtn('duedate','Due date','calendar',{on:dueShown(S.els[tid]), title:'Show or hide the due date'}));
   t.querySelectorAll('.tool').forEach(b=>b.addEventListener('pointerdown', ev=>ev.preventDefault()));   // não tira o cursor da tarefa
   return true;
 }
 function dueEdit(tid, fn){ const t=S.els[tid]; if(!t) return; if(!dueSel || dueSel.tid!==tid || !dueSel.dirty){ commit(); if(dueSel && dueSel.tid===tid) dueSel.dirty=true; } fn(t.content); touch(tid); save(); dueRowSync(tid); }
 function dueToggle(tid){
-  const t=S.els[tid]; if(!t) return; const on=!t.content.showDue; dueClose();
-  commit(); Object.assign(t.content, {showDue:on, due:null, dueTime:false}); if(!on){ delete t.content.showDue; delete t.content.due; delete t.content.dueTime; }
+  const t=S.els[tid]; if(!t) return; const on=!dueShown(t); dueClose();
+  commit(); t.content.showDue=on; if(!on){ delete t.content.due; delete t.content.dueTime; }
   touch(tid); save(); dueRowSync(tid); if(on) dueOpen(tid); renderTools();
 }
-function dueRemove(tid){ const t=S.els[tid]; dueClose(); if(!t || !t.content.showDue) return; commit(); delete t.content.showDue; delete t.content.due; delete t.content.dueTime; touch(tid); save(); dueRowSync(tid); renderTools(); }
+function dueRemove(tid){ const t=S.els[tid]; dueClose(); if(!t || !dueShown(t)) return; commit(); t.content.showDue=false; delete t.content.due; delete t.content.dueTime; touch(tid); save(); dueRowSync(tid); renderTools(); }
 
 function dueClose(){ if(!dueSel) return; const s=dueSel; dueSel=null; s.pop.remove(); document.querySelectorAll('.task .due.sel').forEach(x=>x.classList.remove('sel')); renderTools(); }
 function dueOpen(tid){
@@ -78,9 +83,9 @@ function duePopClick(ev){
   if(b.dataset.m){ dueSel.month=new Date(dueSel.month.getFullYear(), dueSel.month.getMonth()+(+b.dataset.m), 1); duePopDraw(); return; }
   if(b.dataset.d){ const [y,mo,da]=b.dataset.d.split('-').map(Number); const cur=t.content.due ? new Date(t.content.due) : null; const d=new Date(y,mo,da, cur?cur.getHours():DUE.HOUR, cur?cur.getMinutes():0, 0, 0);
     if(cur && dueSameDay(cur,d)) dueEdit(tid, c=>{ c.due=null; c.dueTime=false; });      // clicar no dia marcado tira a data (o chip fica)
-    else dueEdit(tid, c=>{ c.due=d.getTime(); });
+    else dueEdit(tid, c=>{ c.due=d.getTime(); c.showDue=true; });
     duePopDraw(); return; }
-  if(b.classList.contains('addt')){ dueEdit(tid, c=>{ if(!c.due){ const d=new Date(); d.setHours(DUE.HOUR,0,0,0); c.due=d.getTime(); } c.dueTime=true; }); duePopDraw(); dueSel.pop.querySelector('.tin')?.focus(); return; }
+  if(b.classList.contains('addt')){ dueEdit(tid, c=>{ if(!c.due){ const d=new Date(); d.setHours(DUE.HOUR,0,0,0); c.due=d.getTime(); } c.dueTime=true; c.showDue=true; }); duePopDraw(); dueSel.pop.querySelector('.tin')?.focus(); return; }
   if(b.classList.contains('clr')){ dueEdit(tid, c=>{ c.dueTime=false; }); duePopDraw(); }
 }
 function duePopChange(ev){ const i=ev.target.closest('.tin'); if(!i || !dueSel || !i.value) return; const [h,mi]=i.value.split(':').map(Number); dueEdit(dueSel.tid, c=>{ const d=new Date(c.due||Date.now()); d.setHours(h,mi,0,0); c.due=d.getTime(); c.dueTime=true; }); }
@@ -105,4 +110,5 @@ $('#tools').addEventListener('click', ev=>{ const b=ev.target.closest('.tool[dat
   dueClose(); const f=document.activeElement; if(f && f.closest?.('.task .tx')) f.blur(); dueFocus=null; renderTools(); }, true);
 /* Cursor numa tarefa: a barra mostra a ferramenta Due date. */
 document.addEventListener('focusin', ev=>{ const tk=ev.target.closest?.('.task'); if(!tk || !ev.target.closest('.tx')) return; if(dueFocus!==tk.dataset.tid){ dueFocus=tk.dataset.tid; renderTools(); } });
-document.addEventListener('focusout', ev=>{ if(!ev.target.closest?.('.task .tx')) return; setTimeout(()=>{ const f=document.activeElement; const tk=f && f.closest?.('.task .tx') ? f.closest('.task') : null; const id=tk ? tk.dataset.tid : null; if(dueFocus!==id){ dueFocus=id; renderTools(); } },0); });
+document.addEventListener('focusout', ev=>{ const tk0=ev.target.closest?.('.task .tx') ? ev.target.closest('.task') : null; if(!tk0) return; const id0=tk0.dataset.tid; setTimeout(()=>{ if(S.els[id0] && !dueSel) dueRowSync(id0);   // tarefa ganhou ou perdeu texto: o "Set due date" acompanha
+    const f=document.activeElement; const tk=f && f.closest?.('.task .tx') ? f.closest('.task') : null; const id=tk ? tk.dataset.tid : null; if(dueFocus!==id){ dueFocus=id; renderTools(); } },0); });

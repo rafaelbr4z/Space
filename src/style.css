@@ -1108,7 +1108,11 @@ body.tpl-preview #stage{cursor:default}
 .task .tb{flex:1;min-width:0}
 .task .chips{margin:4px 0 2px;display:flex}
 .task .due{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11.5px;font-weight:500;line-height:1;background:var(--card-2);color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:box-shadow .12s}
-.task .due.ph{color:var(--ink-3)}
+.task .due.ph{color:var(--ink-3);background:transparent;padding:0 6px 0 0;gap:5px;font-weight:400}
+.task .due.ph i{display:grid;place-items:center}
+.task .due.ph i svg{width:12px;height:12px}
+.task .due.ph:hover,.task .due.ph.sel{color:var(--ink-2);background:var(--card-2);padding:0 8px 0 6px;margin-left:-6px}
+body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .task .due.future{background:rgba(52,199,89,.16);color:color-mix(in srgb,#34c759 60%,var(--ink))}
 .task .due.today{background:rgba(255,159,10,.2);color:color-mix(in srgb,#ff9f0a 62%,var(--ink))}
 .task .due.overdue{background:rgba(255,69,58,.16);color:color-mix(in srgb,#ff453a 70%,var(--ink))}
