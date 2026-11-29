@@ -80,9 +80,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <section class="band"><div class="wrap hero">
   <div>
-    <h1>O Space já faz 41 de 51 recursos do Milanote igual. Faltam 4, e 6 estão pela metade.</h1>
-    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 28/11, 23h30: entraram o atalho de quadro, a data de entrega nas tarefas, os sons de interface e o movimento das ferramentas no hover. Editar imagem e remover fundo saíram da lista por decisão sua. A prévia de links está pronta e vai ser testada no app quando ele for publicado.</p>
-    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 451 testes automáticos passando. Clique numa barra ou num filtro para ver só aquela parte.</p>
+    <h1>O Space já faz 41 de 50 recursos do Milanote igual. Faltam 4, e 5 estão pela metade.</h1>
+    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 29/11, 0h: entraram o atalho de quadro, a data de entrega nas tarefas e o movimento das ferramentas no hover. Sons de interface, editar imagem e remover fundo ficaram de fora por decisão sua. A prévia de links está pronta e vai ser testada no app quando ele for publicado.</p>
+    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 436 testes automáticos passando. Clique numa barra ou num filtro para ver só aquela parte.</p>
   </div>
   <div class="meter" aria-label="Resumo da paridade">
     <div class="big"><b id="pct">–</b><span id="pctl"></span></div>
@@ -174,7 +174,7 @@ const A=[
   ['Colar inteligente','Mesma ordem: tarefas, tabela, arquivo, legenda, link, texto; vai para o Unsorted.','ok'],
   ['Larguras e alça','34 unidades padrão, mínimo 8, duplo clique alterna com a largura da mídia.','ok'],
   ['Paleta e seletor de cor','11 cores, transparente, custom, Background/Top strip, conta-gotas.','ok'],
-  ['Sons de interação','Feito nos mesmos momentos do Milanote (pegar, soltar, soltar em quadro, conectar linha, apagar, marcar tarefa, tarefa nova, popup, hover na barra), com variações que não se repetem e um liga/desliga. O timbre é próprio do Space (os áudios do Milanote são arquivos deles) e espera o seu ouvido.','part',1],
+  ['Sons de interação','Som ao pegar e soltar cartão, apagar, marcar tarefa, abrir popup. Foi feito e você decidiu tirar: não faz falta.','out',1],
   ['Visualizador de imagem','Zoom com + − 0 e pinça, arrastar, setas entre as imagens do quadro. A ordem das setas é por linhas (o Milanote agrupa por proximidade).','ok'],
   ['Visualizador de arquivo','PDF com páginas, texto, vídeo, áudio, download.','ok']]},
  {a:'Quadro e extras',d:'Topo do quadro e coisas ligadas à internet.',it:[
@@ -187,7 +187,7 @@ const A=[
   ['Compartilhar, convidar, notificações, responsável','Colaboração; fora até o item 6 do roteiro.','out']]}
 ];
 const NEXT=[
- ['Afinar sons e animar as partes dos ícones','A base está pronta; o timbre dos sons e o movimento de cada ícone esperam o seu olho e o seu ouvido.'],
+ ['Animar as partes dos ícones','O hover está pronto; o movimento de cada ícone pede ícones desenhados em partes e espera o seu olho.'],
  ['Templates seus','Convert to Template e uma galeria maior.'],
  ['Conectar IA pelo MCP','Eu ler e escrever no Space direto, como o Milanote faz agora.'],
  ['Ao publicar o app: testar a prévia de links','Está pronta; só dá para testar no app de desktop.']

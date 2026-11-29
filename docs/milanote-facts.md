@@ -62,6 +62,7 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 
 
 ## Sons de interface e ícones animados da barra (3.46, lido em 28/11/2026)
+**No Space os sons ficam de fora**: foram feitos em 28/11 e removidos no mesmo dia a pedido do Braz ("não faz falta, é até melhor"). O que segue é só registro de como o Milanote faz.
 Sons (client/sounds; atrás da flag de experimento `uxSounds`, então nem toda conta ouve). howler.js, tudo pré-carregado, volume mestre fixo 0,07. Cada som tem variações sorteadas, nunca a mesma duas vezes seguidas.
 - CardPickup (4 variações): começar a arrastar cartão, ferramenta da barra ou ponta de linha (não o ponto de curva).
 - CardDrop (3): soltar no quadro/coluna/Unsorted; criar no lugar (duplo clique, botão direito, colar, duplicar, tirar tarefa da lista); ponta de linha solta sem conectar.
