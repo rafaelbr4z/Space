@@ -1204,3 +1204,53 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 #tplp .tpmore:hover{background:var(--control)}
 .gal .galt rect{fill:var(--text-3);opacity:.5}
 .gal .galt rect.t-column{fill:var(--control);opacity:1;stroke-opacity:.7}
+
+/* ---- versões automáticas ---- */
+.snapl{display:grid;gap:2px;max-height:46vh;overflow-y:auto;margin:2px -6px}
+.snapr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px;border-radius:8px}
+.snapr:hover{background:var(--control)}
+.snapr span{display:flex;flex-direction:column;gap:1px;min-width:0}.snapr b{font-size:13px;font-weight:600}.snapr small{font-size:11.5px;color:var(--text-2)}
+.snapr .btn[data-sure]{background:var(--action);color:var(--on-action)}
+/* ---- boas-vindas e perfil ---- */
+#hdr .brand.profbtn{cursor:pointer;border-radius:8px;padding:5px 8px;margin-left:-8px}
+#hdr .brand.profbtn:hover{background:var(--control)}
+#hdr .brand.profbtn span{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pav{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--control) center/cover no-repeat;color:var(--text);font-weight:600;font-size:14px;flex:none}
+.pav.big{width:72px;height:72px;font-size:28px}
+#modal .box.welbox{width:min(420px,92vw)}
+.wel{display:grid;gap:12px;justify-items:stretch;text-align:center}
+.wel h2{margin:4px 0 0}.wel p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.45}
+.welph{display:grid;justify-items:center;gap:6px;cursor:pointer;justify-self:center}
+.welph em{font-style:normal;font-size:12.5px;color:var(--accent-c)}
+.welph:hover .pav{box-shadow:0 0 0 2px var(--accent-c)}
+.welf{display:grid;gap:5px;text-align:left;font-size:12.5px;color:var(--text-2)}
+.welf input{height:36px;border-radius:10px;border:0;background:var(--control);color:var(--text);padding:0 12px;font:inherit;font-size:14px;outline:none}
+.welf input:focus{box-shadow:0 0 0 2px var(--accent-c)}
+.wel .row{justify-content:flex-end;margin-top:4px}
+.wel .btn.pri{background:var(--action);color:var(--on-action)}
+.pop.profpop{width:288px;padding:14px;display:grid;gap:12px}
+.profpop .prh{display:flex;align-items:center;gap:12px}.profpop .prh .pav.big{width:48px;height:48px;font-size:20px}
+.profpop .prh b{display:block;font-size:15px}.profpop .prh small{color:var(--text-2);font-size:12.5px}
+.profpop .prg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.profpop .pst{display:grid;gap:1px;padding:9px 10px;border-radius:10px;background:var(--control)}
+.profpop .pst b{font-size:18px;font-weight:600;letter-spacing:-.02em}.profpop .pst span{font-size:11.5px;color:var(--text-2)}
+.profpop .prl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-2)}.profpop .prl b{color:var(--text);font-weight:600}
+.profpop .prb{display:flex;gap:6px;flex-wrap:wrap}
+.profpop .prb button{flex:1;height:30px;padding:0 10px;border-radius:980px;background:var(--control);font-size:12.5px;justify-content:center;white-space:nowrap}
+.profpop .prb button:hover{background:var(--control-hover)}
+/* ---- cartão de local ---- */
+.el.map .mview{position:relative;height:176px;overflow:hidden;background:var(--control)}
+.el.map .mtiles{position:absolute;inset:0;pointer-events:none}
+.el.map .mtiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+.el.map .mpin{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-92%);color:#ff3b30;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none}
+.el.map .mpin svg{width:100%;height:100%;display:block}
+.el.map .matt{position:absolute;right:6px;bottom:5px;font-size:9.5px;line-height:1;padding:3px 5px;border-radius:5px;background:rgba(255,255,255,.72);color:#3a3a3c;pointer-events:none}
+.el.map .mview.load,.el.map .mview.off{height:120px;background:var(--control) radial-gradient(circle at 1px 1px,var(--hairline) 1px,transparent 1.5px) 0 0/16px 16px}
+.el.map .mview.load .mpin{animation:mapbob 1s ease-in-out infinite alternate}
+.el.map .mview.off .mpin{color:var(--text-3);filter:none}
+@keyframes mapbob{to{transform:translate(-50%,-112%)}}
+@media (prefers-reduced-motion: reduce){.el.map .mview.load .mpin{animation:none}}
+.el.map .mt{flex:1;min-width:0;display:grid;gap:2px}
+.el.map .ma{font-size:12px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .el.map .mtiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}}
+:root[data-theme="dark"] .el.map .mtiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}

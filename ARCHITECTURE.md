@@ -27,6 +27,10 @@ src/
   alias.js        Atalho de quadro (type 'alias'): o que mostra, criar, abrir, caminho no topo, duplicar, link
   due.js          Data de entrega nas tarefas: chip, calendário, ferramenta Due date
   arrange.js      Enquadrar com F / D (zoom animado) e barra flutuante de organizar a seleção
+  templates.js    Galeria de templates por categoria (TPL_CATS, tgBuild), miniaturas, Save as Template / My templates (S.meta.myTpl)
+  backup.js       Versões automáticas no IndexedDB (snap:d / snap:r / snap:p) e a tela Versions
+  profile.js      Boas-vindas (S.meta.profile) e perfil com números
+  mapcard.js      Cartão de local: geocodificação (Nominatim) guardada em content.geo + mapa em ladrilhos
 build.py          junta tudo num HTML só, embute os ícones Lucide e gera as três saídas
 vendor/           package.json com lucide-static (ícones) + vendor/libs (html2canvas, jsPDF, JSZip)
 assets/icon.svg   ícone do app (fonte); `npx tauri icon assets/icon.png -o src-tauri/icons` gera os demais

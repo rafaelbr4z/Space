@@ -16,15 +16,18 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
 ## Cuidados
-- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js` e `arrange.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
+- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js` e `mapcard.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
 - Nunca escreva `while(e){ e=S.els[e.parentId] }` sem guarda: um laço de pais nos dados trava o app inteiro (aconteceu em 28/11). Use `boardChain` ou um contador/Set.
 - Antes de trocar o nó de um cartão, o campo em edição precisa ser salvo: `render()`/`refreshEl()` já chamam `flushEdit()`. Se trocar nós por outro caminho (`replaceWith`, `innerHTML`), chame também.
 - Atalho de quadro é `type:'alias'` com `content.linkTo`. Onde o código pergunta "é quadro?" para desenhar, abrir, soltar ou contar, use `isBoardish(e)`/`boardEnter(e)`/`physId(id)`; onde varre filhos (copiar, apagar, exportar), **não** siga `linkTo` (vira laço).
+- A tela de boas-vindas não abre sozinha quando `navigator.webdriver` é verdadeiro (testes); chame `window.__spaceProf.welcome()`.
+- Templates da galeria são gerados por nome em `templates.js` (`tgBuild`): estrutura própria em `TX`, senão cai num arquétipo (moodboard, brief, plano, storyboard, mapa…). Categoria/nome novo: só acrescentar em `TPL_CATS`.
+- Chaves `snap:…` na loja `doc` do IndexedDB são as versões automáticas; `main` é o documento.
 - Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza.
 - `S.els` tem elementos que não são cartões (`qnroot`, `labeldef`, `parentId:null`): filtre por tipo/seção ao varrer tudo.
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.

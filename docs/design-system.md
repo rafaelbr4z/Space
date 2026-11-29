@@ -28,3 +28,15 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 
 ## Ícones
 `build.py` usa Heroicons outline (`vendor/node_modules/heroicons/24/outline`) pelo mapa `src/icons_heroicons.py` — todos os ícones, sem mistura. `SPACE_ICONS=phosphor` ou `SPACE_ICONS=lucide` troca o conjunto.
+
+## Atualização de 29/11 — componentes novos
+- **Lixeira (dock)**: botão sozinho no rodapé esquerdo, 66×54, raio 18, vidro `glass-bar`. A barra lateral agora tem a altura do conteúdo.
+- **Barra flutuante de seleção** (`#selbar`): pílula de vidro acima da seleção, com Row, Column, Grid, Tidy e Connect.
+- **Galeria de templates** (`.box.gal`): modal 1080×760, lista de categorias à esquerda (212px, item selecionado com `select-fill` + contorno `accent`), busca em pílula, grade de cartões de 190px com miniatura esquemática (colunas em `control`, imagens e notas em `text-3`, quadros em `accent`).
+- **Perfil** (`.pop.profpop`): popover de 288px; avatar redondo (foto ou inicial sobre `control`), números em blocos `control` raio 10 com valor em 18/600, ações em pílulas.
+- **Boas-vindas** (`.box.welbox`): modal de 420px, centralizado, avatar de 72px, campos em pílula `control` com foco em `accent`, botão principal `action`.
+- **Versões** (`.snapl`): lista simples, linha com hover `control`; o botão Restore pede um segundo clique e vira `action`.
+- **Cartão de local**: mapa em imagem de 176px, pino `#ff3b30` com sombra, crédito pequeno no canto, nome em 600 e endereço em `text-2` 12px. No escuro o mapa recebe filtro de inversão; sem mapa, fundo `control` com pontilhado.
+
+## Marca (em aberto)
+Três propostas aguardando escolha do Braz no canvas "Space — 3 marcas para escolher": **Goat Board** (família Goat, branco/preto/ponto `#ff4a2b`, Nohemi), **Tela** (cobalto `#2f3cf0` sobre papel `#f6f1e7`, Bricolage Grotesque) e **Acervo** (grafite `#16171a` com lima `#c8f031`, IBM Plex Mono). A escolhida troca nome, ícone, `accent` e a fonte de título; o gerador das pranchas está em `docs/brand/gen-propostas.py`.

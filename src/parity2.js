@@ -259,13 +259,13 @@ function openExportPop(){
   p.innerHTML=`<div class="xs"><h3>Current board layout</h3><button data-x="pdf">${ICONS.file}<span>PDF (standard)</span></button><button data-x="pdfhq">${ICONS.file}<span>PDF (high quality)</span></button><button data-x="png">${ICONS.image}<span>PNG image</span></button></div>
   <div class="xs"><h3>Linear document</h3><label class="ptg"><span>Include sub-boards</span><input type="checkbox" id="xsub"><i></i></label><button data-x="docx">${ICONS.doc}<span>Word document</span></button><button data-x="md">${ICONS.ftext||ICONS.doc}<span>Markdown</span></button><button data-x="txt">${ICONS.text||ICONS.doc}<span>Plain text</span></button></div>
   <div class="xs"><h3>Download all files</h3><button data-x="zip" class="xzip">${ICONS.download}<span>Checking files…</span></button></div>
-  <div class="xs"><h3>Backup</h3><p class="pex">${n} items stored on this device.</p><div class="xrow"><button data-x="backup">Export backup</button><button data-x="import">Import</button><button data-x="wipe" class="dz">Reset…</button></div></div>`;
+  <div class="xs"><h3>Backup</h3><p class="pex">${n} items stored on this device.</p><div class="xrow"><button data-x="backup">Export backup</button><button data-x="import">Import</button><button data-x="wipe" class="dz">Reset…</button></div><p class="pex">Automatic versions are kept on this device: one per day and the last two hours.</p><div class="xrow"><button data-x="versions">Restore a version…</button></div></div>`;
   p.addEventListener('pointerdown', ev=>ev.stopPropagation());
   document.body.appendChild(p); const r=$('#io').getBoundingClientRect(); p.style.top=(r.bottom+8)+'px'; p.style.left=Math.max(12,Math.min(innerWidth-292, r.right-280))+'px';
   const zb=p.querySelector('.xzip'); const cnt=mediaElsOf(S.cur).length;
   if(!cnt){ zb.classList.add('disabled'); zb.querySelector('span').textContent='No files found'; } else mediaSize(S.cur).then(sz=>{ zb.querySelector('span').textContent=`Generate ZIP (${fmtSize(sz)})`; });
   p.addEventListener('click', ev=>{ const b=ev.target.closest('button[data-x]'); if(!b||b.classList.contains('disabled')) return; const x=b.dataset.x; const sub=p.querySelector('#xsub').checked;
-    if(x==='wipe'){ closePop(); legacyExportModal(true); return; }
+    if(x==='wipe'){ closePop(); legacyExportModal(true); return; } if(x==='versions'){ closePop(); openVersions(); return; }
     closePop();
     if(x==='pdf') exportPDFq(false); else if(x==='pdfhq') exportPDFq(true); else if(x==='png') exportPNG(); else if(x==='zip') exportZip(); else if(x==='backup') exportAll(); else if(x==='import') $('#jsonpick').click(); else exportLinear(x,sub); });
 }
