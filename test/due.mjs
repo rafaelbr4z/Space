@@ -32,7 +32,7 @@ ok('no hint under a finished task or an empty one', hidDone && hidEmpty && !!(aw
 // 1. cursor numa tarefa: a barra mostra Due date
 await p.click(`.task[data-tid="${ids.t1}"] .tx`); await p.waitForTimeout(200);
 let tl = await tools();
-ok('with the cursor in a task the sidebar shows Done and Due date', tl.join() === 'dueback,duedate*', tl.join());
+ok('with the cursor in a task the sidebar shows Done, Due date and Label', tl.join() === 'dueback,duedate*,tasklabel', tl.join());
 // 2. clicar no "Set due date" abre o calendário
 await p.click(`.task[data-tid="${ids.t1}"] .due`); await p.waitForTimeout(250);
 let c1 = await chip(ids.t1), pp = await pop();

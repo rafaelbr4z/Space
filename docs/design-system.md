@@ -38,6 +38,11 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 - **Versões** (`.snapl`): lista simples, linha com hover `control`; o botão Restore pede um segundo clique e vira `action`.
 - **Cartão de local**: mapa em imagem de 176px, pino `#ff3b30` com sombra, crédito pequeno no canto, nome em 600 e endereço em `text-2` 12px. No escuro o mapa recebe filtro de inversão; sem mapa, fundo `control` com pontilhado.
 
+## Tarefas: label e lembrete (29/11)
+- **Chips da tarefa**: a linha embaixo do texto junta a data e as labels, com 6px entre elas e quebra de linha quando não cabe. A label usa a mesma pílula dos cartões (20px, raio 10, 11,5/600, cor da label). Com lembrete, a data ganha um sino de 12px na frente.
+- **Lembrete no calendário**: linha embaixo da hora, sino de 16px + seletor de 30px em `card-2` (raio 7). Sem data fica a 45%. Com lembrete escolhido, uma linha de 11,5px em `text-2` diz quando ele funciona.
+- **Cartão de lembrete** (`#reminders .remc`): canto de cima à direita, abaixo do botão Unsorted, 340px, vidro forte, raio 14. Sino num círculo de 28px, tarefa em 13,5/600 (até 2 linhas), embaixo a data e onde ela mora em 12px `text-2`, botão *Show* em pílula e um x. Entra em 320ms descendo 8px; fica até a pessoa fechar. *Show* leva até a tarefa e pisca a linha em `accent` por 1,6s.
+
 ## Extensão do navegador (29/11)
 - **Janela "Save from your browser"** (`.box.capbox`, 580px, respiro de 32px): título em 24px, um parágrafo curto em 14,5px, depois 4 passos em lista com um fio fino entre eles (sem caixas). Cada passo tem 16px de respiro em cima e embaixo, o número num círculo de 28px em `control`, o nome do passo em 14,5/600 e uma linha de explicação em 13,5px `text-2`; quando tem ação, o botão fica à direita (pílula de 30px em `control`). Abaixo, uma nota em 12,5px e o rodapé: estado da conexão à esquerda (ponto de 9px, `text-3` esperando, `#34c759` conectado) e os botões à direita, *Do this later* e *Done* (`action`) na primeira vez ou só *Close* pelo perfil. Em tela estreita o botão do passo desce para baixo do texto.
 - **Pergunta de conectar**: modal padrão, título *Connect the browser extension?*, *Not now* e *Connect* (`action`).

@@ -197,7 +197,7 @@ function linearBlocks(bid, depth, withSub, seen=new Set()){
     case 'image': out.push({t:'img',blobId:c.blobId,url:c.url,w:c.w,h:c.h}); if(c.caption) out.push(PB(c.caption,{style:'muted'})); break;
     case 'file': out.push(PB('File: '+(c.name||'file'))); break;
     case 'swatch': out.push(PB('Color: '+c.hex)); break;
-    case 'tasks': if(!c.hideTitle) out.push({t:'p',runs:[{t:c.title||'To-do',b:1}]}); listKids(e.id).forEach(t=>out.push({t:'p',style:'li',mark:t.content.done?'☑ ':'☐ ',runs:[{t:t.content.text||''}]})); break;
+    case 'tasks': if(!c.hideTitle) out.push({t:'p',runs:[{t:c.title||'To-do',b:1}]}); listKids(e.id).forEach(t=>out.push({t:'p',style:'li',mark:t.content.done?'☑ ':'☐ ',runs:[{t:(t.content.text||'')+dueExport(t)}]})); break;
     case 'column': out.push({t:'h',lvl:Math.min(d+1,3),runs:[{t:c.title||'Column'}]}); listKids(e.id).forEach(k=>el(k,d+1)); break;
     case 'alias': { const at=aliasView(e).content.title||'Untitled'; out.push(PB('Board: '+at,{runs:[{t:'Board: ',b:1},{t:at}]})); break; }
     case 'board': if(withSub) out.push(...linearBlocks(e.id, d+1, true, seen)); else out.push(PB('Board: '+(c.title||'Untitled'),{runs:[{t:'Board: ',b:1},{t:c.title||'Untitled'}]})); break;

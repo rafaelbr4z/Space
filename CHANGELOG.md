@@ -1,6 +1,11 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- **To-do completo.** Três coisas que faltavam nas tarefas:
+  - **Label em cada tarefa**: com o cursor numa tarefa, a barra ganha *Label*. É o mesmo popup de labels dos cartões (criar, marcar, renomear, cor). A label aparece como chip ao lado da data; clicar no chip abre o popup para trocar ou tirar.
+  - **Lembrete da data**: no calendário da tarefa, embaixo da hora, dá para escolher *When it's due*, *10 minutes before*, *1 hour before*, *9:00 the day it's due* ou *9:00 the day before* (as opções do Milanote). O chip ganha um sino. Na hora, aparece um cartão no canto de cima do app (com *Show*, que leva até a tarefa) e uma notificação do Mac ou do Windows. Vários lembretes juntos viram um cartão cada e uma notificação só.
+  - **Data e label nos exports**: Markdown, Word e texto mostram, em cada tarefa, a data (`Due 16 Dec 2026 (09:30)`) e as labels.
+- O lembrete só avisa com o app aberto. O que venceu com ele fechado aparece assim que abrir. Tarefa feita ou na lixeira não avisa. Plugin novo no app: `tauri-plugin-notification`.
 - **Extensão do Chrome: Save to Goat Space.** Clique direito numa imagem, vídeo, link, texto selecionado ou na página e escolha *Save to Goat Space*: o item cai no **Unsorted** do Home. O ícone da extensão mostra se o app está aberto e tem o botão *Save this page*. Com o app fechado, a extensão guarda o que foi salvo (o número aparece no ícone) e entrega quando o app abrir. Miniatura do Google Imagens entra como imagem de verdade. Nada passa pela internet: a extensão fala só com o app, neste computador.
 - **Janela "Save from your browser"**: aparece logo depois das boas-vindas e fica no perfil (botão *Browser extension*). Ensina a instalar em 4 passos, tem *Copy address*, *Show the folder* (no app) e mostra quando a extensão conectou. Na primeira vez que a extensão fala com o app, ele pergunta *Connect the browser extension?*.
 - Janela *Save from your browser* com mais respiro (pedido do Braz): mais larga, texto mais curto, passos em lista com nome e explicação em linhas separadas, estado e botões no rodapé.

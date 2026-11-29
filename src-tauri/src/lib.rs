@@ -25,6 +25,8 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         // prévia de links (título, imagem, favicon de qualquer site): fetch sem CORS pela página
         .plugin(tauri_plugin_http::init())
+        // lembretes das tarefas: notificação do sistema (Mac/Windows) enquanto o app está aberto
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let url = format!("http://localhost:{}", PORT).parse().expect("valid url");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))

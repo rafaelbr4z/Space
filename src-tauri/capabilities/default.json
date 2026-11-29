@@ -44,6 +44,7 @@
     "opener:allow-open-url",
     "opener:allow-reveal-item-in-dir",
     "updater:default",
+    "notification:default",
     "process:allow-restart",
     {
       "identifier": "http:default",

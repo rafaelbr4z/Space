@@ -16,12 +16,12 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
 ## Cuidados
-- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js`, `mapcard.js` e `capture.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
+- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js`, `mapcard.js`, `capture.js` e `remind.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
 - Nunca escreva `while(e){ e=S.els[e.parentId] }` sem guarda: um laço de pais nos dados trava o app inteiro (aconteceu em 28/11). Use `boardChain` ou um contador/Set.
 - Antes de trocar o nó de um cartão, o campo em edição precisa ser salvo: `render()`/`refreshEl()` já chamam `flushEdit()`. Se trocar nós por outro caminho (`replaceWith`, `innerHTML`), chame também.
 - Atalho de quadro é `type:'alias'` com `content.linkTo`. Onde o código pergunta "é quadro?" para desenhar, abrir, soltar ou contar, use `isBoardish(e)`/`boardEnter(e)`/`physId(id)`; onde varre filhos (copiar, apagar, exportar), **não** siga `linkTo` (vira laço).
@@ -30,6 +30,8 @@ npx tauri dev | npx tauri build
 - Chaves `snap:…` na loja `doc` do IndexedDB são as versões automáticas; `main` é o documento.
 - O app se chama **Goat Space** desde 29/11 (antes, Space). Na interface o nome é Goat Space; nomes internos (`space-db`, `window.__space`, repositório, `productName` do Tauri) continuam `Space` de propósito: trocar o `productName` ou o identificador muda o app instalado e só entra na versão que o Braz mandar publicar.
 - Extensão do Chrome (pasta `extension/`): fala com o app por `http://127.0.0.1:47471` (`src-tauri/src/bridge.rs`), que repassa como evento `capture` para `src/capture.js`. Não mude essa porta nem o nome da pasta `Goat Space Extension` (o Chrome guarda o caminho; mudar faz a extensão sumir de quem já instalou). Arquivo novo em `extension/` precisa entrar na lista `FILES` de `src-tauri/src/extension.rs` (tem teste que cobra). `test/extension.mjs` compila a ponte com `rustc` e carrega a extensão de verdade num Chromium; ele usa a porta 47471, então não rode junto com `cargo test`.
+- Ícone novo: além de `src/icons_heroicons.py`, a chave precisa entrar no `MAP` do `build.py`, senão `ICONS.<nome>` sai `undefined` sem erro.
+- Lembretes (`src/remind.js`): `content.remind` + `content.reminded` na tarefa; `remFix(c)` depois de qualquer mudança de data ou lembrete. Tarefas não têm nó próprio com `data-id`: para redesenhar os chips use `dueRowSync(tid)`, não `refreshEl`.
 - Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza.
 - `S.els` tem elementos que não são cartões (`qnroot`, `labeldef`, `parentId:null`): filtre por tipo/seção ao varrer tudo.
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.
