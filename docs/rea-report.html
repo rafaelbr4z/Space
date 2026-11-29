@@ -80,9 +80,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <section class="band"><div class="wrap hero">
   <div>
-    <h1>O Space já faz 41 de 50 recursos do Milanote igual. Faltam 4, e 5 estão pela metade.</h1>
-    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 29/11, 0h: entraram o atalho de quadro, a data de entrega nas tarefas e o movimento das ferramentas no hover. Sons de interface, editar imagem e remover fundo ficaram de fora por decisão sua. A prévia de links está pronta e vai ser testada no app quando ele for publicado.</p>
-    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 436 testes automáticos passando. Clique numa barra ou num filtro para ver só aquela parte.</p>
+    <h1>O Space já faz 41 de 49 recursos do Milanote igual. Faltam 3, e 5 estão pela metade.</h1>
+    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 29/11, 0h30: a paridade está quase fechada. Sons de interface, busca de imagens, editar imagem e remover fundo ficaram de fora por decisão sua. A partir daqui entram também coisas que o Milanote não tem (enquadrar com F e D, barra flutuante de organizar).</p>
+    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 464 testes automáticos passando. Clique numa barra ou num filtro para ver só aquela parte.</p>
   </div>
   <div class="meter" aria-label="Resumo da paridade">
     <div class="big"><b id="pct">–</b><span id="pctl"></span></div>
@@ -182,14 +182,16 @@ const A=[
   ['Apresentação','Bloquear edição, esconder comentários, foco no cartão.','ok'],
   ['Fundo do quadro','Cores e cor custom.','ok'],
   ['Templates','O Space tem 12 próprios. O Milanote tem uma galeria grande por categoria.','part'],
-  ['Busca de imagens','Add image procura fotos no Pexels. Precisa de chave da API; está no backlog.','miss'],
+  ['Busca de imagens','Add image procura fotos num banco de imagens. Você decidiu deixar de fora.','out'],
   ['Conectar apps de IA','Novo: Claude, ChatGPT e Codex entram pelo MCP, leem e criam cartões, e o cartão mostra qual IA fez.','miss',1],
   ['Compartilhar, convidar, notificações, responsável','Colaboração; fora até o item 6 do roteiro.','out']]}
 ];
 const NEXT=[
- ['Animar as partes dos ícones','O hover está pronto; o movimento de cada ícone pede ícones desenhados em partes e espera o seu olho.'],
- ['Templates seus','Convert to Template e uma galeria maior.'],
- ['Conectar IA pelo MCP','Eu ler e escrever no Space direto, como o Milanote faz agora.'],
+ ['Quadro vira template + galeria grande','Convert to Template e uma galeria por categoria, igual ou melhor que a do Milanote.'],
+ ['To-do completo','Label em cada tarefa, lembrete da data e a data nos exports.'],
+ ['Empurrar vizinhos, versão nova','O comportamento que o Milanote está testando.'],
+ ['Conectar IA pelo MCP','Eu ler e escrever no Space direto.'],
+ ['Cópia sincronizada','Só se você quiser, depois da explicação.'],
  ['Ao publicar o app: testar a prévia de links','Está pronta; só dá para testar no app de desktop.']
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
