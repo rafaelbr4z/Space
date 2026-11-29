@@ -26,6 +26,7 @@ src/
   labels.js       Labels: definições (type 'labeldef'), pílulas no cartão, popup da ferramenta, label selecionada
   alias.js        Atalho de quadro (type 'alias'): o que mostra, criar, abrir, caminho no topo, duplicar, link
   due.js          Data de entrega nas tarefas: chip, calendário, ferramenta Due date
+  arrange.js      Enquadrar com F / D (zoom animado) e barra flutuante de organizar a seleção
 build.py          junta tudo num HTML só, embute os ícones Lucide e gera as três saídas
 vendor/           package.json com lucide-static (ícones) + vendor/libs (html2canvas, jsPDF, JSZip)
 assets/icon.svg   ícone do app (fonte); `npx tauri icon assets/icon.png -o src-tauri/icons` gera os demais
@@ -37,7 +38,7 @@ docs/             design system, fatos do Milanote (REA), relatório de compara�
 
 ## Como o build monta o JavaScript
 
-`app.js` é uma IIFE. Perto do fim dele existe o marcador `/*@@PARITY@@*/`, logo antes de `seed e boot`. O `build.py` troca o marcador pelo conteúdo de `parity.js` + `parity2.js` + `desktop.js` + `linkpv.js` + `imageview.js` + `moveboard.js` + `place.js` + `labels.js` + `alias.js` + `due.js`. Por isso **tudo compartilha o mesmo escopo**: os módulos usam e redefinem funções do núcleo diretamente (`render`, `S`, `drag`, `toolBtn`…). Declarações de função são içadas (hoisting), então o núcleo pode chamar funções definidas nos módulos (ex.: `renderQN()`, `attachComments()`, `applyFilter()`). Variáveis `let/const` dos módulos só existem depois que o código chega nelas — use `var` se o núcleo precisar delas antes.
+`app.js` é uma IIFE. Perto do fim dele existe o marcador `/*@@PARITY@@*/`, logo antes de `seed e boot`. O `build.py` troca o marcador pelo conteúdo de `parity.js` + `parity2.js` + `desktop.js` + `linkpv.js` + `imageview.js` + `moveboard.js` + `place.js` + `labels.js` + `alias.js` + `due.js` + `arrange.js`. Por isso **tudo compartilha o mesmo escopo**: os módulos usam e redefinem funções do núcleo diretamente (`render`, `S`, `drag`, `toolBtn`…). Declarações de função são içadas (hoisting), então o núcleo pode chamar funções definidas nos módulos (ex.: `renderQN()`, `attachComments()`, `applyFilter()`). Variáveis `let/const` dos módulos só existem depois que o código chega nelas — use `var` se o núcleo precisar delas antes.
 
 Os ícones vêm de `lucide-static` (versão fixa 0.460.0). O dicionário `MAP` no `build.py` liga nome interno → arquivo SVG; `bi_*` são ícones de quadro, `br_*` marcas. Na página eles ficam em `window.__ICONS` / `ICONS`.
 
@@ -103,6 +104,8 @@ No app de desktop, o IndexedDB fica dentro do armazenamento do WebView, ligado �
 **Atalho de quadro (`alias.js`):** elemento `type:'alias'`, `content:{linkTo, orig:{title,color,icon,emoji}, title?, icon?, emoji?, cover?}` e `color` próprio opcional. Não tem filhos. `aliasView(e)` monta o que aparece (do atalho → do original → `orig`); o `elNode` desenha com o mesmo HTML do quadro (classes `board alias`, selo `.alb`). `boardEnter(e)` abre quadro ou atalho; ao abrir por atalho grava `S.via[idDoQuadro]=idDoAtalho` (só na sessão) e `crumbChain()` monta o caminho do topo por ali (se der laço, usa o caminho físico). `aliasDropId()` faz o atalho receber cartões no original. Link copiado: `space://board/<id>`; colar cria atalho (`aliasLinkBoard`).
 
 **Data de entrega (`due.js`):** na tarefa, `content.due` (timestamp ou null), `content.dueTime` (tem hora) e `content.showDue`. `dueShown(t)`: sem `showDue`, a tarefa aberta com texto mostra o "Set due date" sozinha; `false` esconde naquela tarefa; `true` mantém mesmo concluída. `dueChipHtml(t)` desenha o chip dentro de `.task .tb`; `dueRowSync(tid)` troca só o chip, sem redesenhar o cartão (não perde o cursor). Com o cursor numa tarefa (`dueFocus`) ou com um chip selecionado (`dueSel`), o `renderTools` mostra só Done e Due date (`dueTools`). O calendário é um `.pop.duepop` preso ao chip; a primeira mudança de cada abertura faz um `commit()` (um desfazer por sessão).
+
+**Enquadrar e organizar (`arrange.js`, pedidos do Braz, fora do Milanote):** `frameSel()` (tecla F) e `frameAll()` (tecla D, tratada no keydown de captura do `parity.js`) calculam a caixa com `arrBox`, descontam barra lateral/cabeçalho/Unsorted (`arrVisible`) e animam a vista com `viewAnimTo`. A barra `#selbar` aparece com 2+ cartões do canvas selecionados (`selBarUpdate`, chamado depois de `renderTools` e `applyView`, que o arquivo embrulha); `arrange(mode)` aplica Row/Column/Grid/Tidy com espaço de 40 px e anima os cartões (FLIP).
 
 **Hover das ferramentas de criar:** só CSS, no fim do `style.css` (deslizar 5 px, subir 1 px, inclinar −2,25°, sombra; medidas do Milanote).
 

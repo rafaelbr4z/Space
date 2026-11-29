@@ -637,7 +637,8 @@ document.addEventListener('keydown', ev=>{
   if(mod && ev.shiftKey && ev.key==='ArrowDown'){ ev.preventDefault(); zOrder(-1); return; }
   if(ev.key==='Backspace'||ev.key==='Delete'){ ev.preventDefault(); delSel(); return; }
   if(ev.key==='z'||ev.key==='Z'){ fitAll(); return; }
-  if((ev.key==='d'||ev.key==='D') && !mod){ toggleDraw(); return; }
+  if(ev.key==='f' && !mod && !ev.altKey){ frameSel(); return; }      // F: enquadra a seleção (arrange.js)
+  if(ev.key==='D' && !mod){ toggleDraw(); return; }                  // ⇧D: desenhar (como no Milanote)
   if(ev.key==='Enter' && S.sel.size===1){ const e=S.els[[...S.sel][0]]; if(isBoardish(e)){ boardEnter(e); return; } if(e.type==='image'){ openLightbox(e); return; } if(e.type==='doc'){ openDoc(e); return; } if(e.type==='sketch'){ openSketch(e); return; } const sel={note:'.body',column:'.ct',tasks:'.tt',link:'.lt',comment:'.cmt',map:'.mq'}[e.type]; if(sel){ ev.preventDefault(); startEdit(e.id,sel); } return; }
   if(ev.key.startsWith('Arrow') && S.sel.size){ ev.preventDefault(); const s=ev.shiftKey?GRID*5:GRID; nudge(ev.key==='ArrowLeft'?-s:ev.key==='ArrowRight'?s:0, ev.key==='ArrowUp'?-s:ev.key==='ArrowDown'?s:0); return; }
   if(ev.key==='?' ){ showHelp(); }
@@ -658,7 +659,7 @@ $('#theme').onclick=toggleTheme; try{ const t=localStorage.getItem('space-theme'
 function showHelp(){ const SECS=[['The basics',[['New note','Double-click the board'],['Add another note, board or column','⌘ ↩'],['Deselect / stop editing','Esc'],['Edit the selected card','↩'],['Multi-select','⇧ click or drag on the board'],['Delete object','⌫'],['Move object to Unsorted','⌥ `'],['Duplicate','⌘ D, or hold ⌥ while dragging'],['Cut / copy / paste','⌘ X / C / V'],['Paste styles','⌘ ⌥ V'],['Select all','⌘ A'],['Undo / redo','⌘ Z / ⌘ ⇧ Z'],['Nudge an object','Arrows (⇧ for more)'],['Bring forward / send back','⌘ ⇧ ↑ / ↓'],['Connect selected with lines','⌘ K'],['Search','⌘ F'],['Presentation mode','⌘ ⌥ P'],['Start drawing','⇧ D']]],
   ['Arrange',[['Align top / left / bottom / right','⌥ W / A / S / D'],['Align center horizontally / vertically','⌥ H / ⌥ V'],['Distribute vertically / horizontally','⌘ ⌥ ⇧ V / H']]],
   ['Navigation',[['Move around the board','Hold Space and drag'],['Go to parent board','⌘ U'],['Go back into the last board','⌘ ⇧ U']]],
-  ['Zoom & appearance',[['Zoom in / out','⌘ + / ⌘ −'],['Reset to 100%','⌘ 0'],['Scale to fit','Z'],['Smaller / larger interface','⌘ ⇧ , / ⌘ ⇧ .'],['Toggle dark mode','⌘ ⇧ D']]],
+  ['Zoom & appearance',[['Zoom in / out','⌘ + / ⌘ −'],['Reset to 100%','⌘ 0'],['Zoom to selection','F'],['Show the whole board','D or Z'],['Smaller / larger interface','⌘ ⇧ , / ⌘ ⇧ .'],['Toggle dark mode','⌘ ⇧ D']]],
   ['Text formatting',[['Bold / italic / underline','⌘ B / I / U'],['Strikethrough','⌘ ⇧ X'],['Large heading / normal heading','⌘ ⇧ 1 / 2'],['Normal text / small text','⌘ ⇧ 0 / 9'],['Bullet / numbered list','⌘ ⇧ U / O'],['Indent / un-indent','Tab / ⇧ Tab'],['Highlight','⌘ J'],['Hyperlink','⌘ K'],['Align center','⌘ \\']]],
   ['Markdown',[['Large heading','# then space'],['Normal heading','## then space'],['Bullet list','* then space'],['Numbered list','1. then space'],['Checkbox','[] then space'],['Quote','> then space'],['Callout','! then space'],['Code block','``` then space'],['Divider line','---']]]];
   modal(`<h2>Shortcuts</h2>${SECS.map(([h,rows])=>`<h3>${h}</h3><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`).join('')}<p class="tip">Press / to show shortcuts</p><div class="row"><button class="btn" id="hclose">Close</button></div>`); $('#hclose').onclick=closeModal; updHelpRow(); }

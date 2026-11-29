@@ -1148,3 +1148,14 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .tool.draggable:hover i,.tool.draggable:hover span{translate:5px 0}
 .tool.draggable:hover i{transform:translate3d(0,-1px,0) rotate(-2.25deg);filter:drop-shadow(-3px 2px 4px rgba(0,0,0,.28));transition:translate .12s ease-in-out,transform .3s cubic-bezier(.34,1.8,.5,1),filter .12s ease-in-out}
 @media (prefers-reduced-motion:reduce){.tool.draggable:hover i,.tool.draggable:hover span{translate:none;transform:none}}
+
+/* ---- Barra flutuante de organizar, em cima da seleção ---- */
+#selbar{position:fixed;z-index:240;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 .5px var(--glass-line),var(--glass-shadow);animation:selbar-in .16s cubic-bezier(.22,1,.36,1)}
+#selbar[hidden]{display:none}
+#selbar button{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:8px;font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap}
+#selbar button svg{width:15px;height:15px;stroke-width:1.75;flex:none}
+#selbar button:hover{background:var(--card-2)}
+#selbar button:active{transform:scale(.96)}
+#selbar .sbs{width:.5px;height:16px;background:var(--glass-line);margin:0 3px}
+@keyframes selbar-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#selbar{animation:none}}

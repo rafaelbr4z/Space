@@ -146,7 +146,7 @@ document.addEventListener('keydown', ev=>{ const mod=ev.metaKey||ev.ctrlKey; con
   if(mod && ev.key==='Enter'){ ev.preventDefault(); ev.stopImmediatePropagation(); newOfSelectedType(); return; }
   if(mod && ev.code==='KeyS'){ ev.preventDefault(); ev.stopImmediatePropagation(); toast('Saved'); return; }
   if(!mod && !ev.altKey && ev.key==='/'){ ev.preventDefault(); ev.stopImmediatePropagation(); showHelp(); return; }
-  if(!mod && !ev.shiftKey && ev.code==='KeyD' && !S.draw){ ev.stopImmediatePropagation(); return; }
+  if(!mod && !ev.shiftKey && ev.code==='KeyD' && !S.draw){ ev.preventDefault(); ev.stopImmediatePropagation(); frameAll(); return; }   // D: mostra o quadro inteiro (arrange.js)
 }, true);
 
 /* ---------- 5. colar inteligente (WorkspaceClipboardHandler.jsx) ---------- */

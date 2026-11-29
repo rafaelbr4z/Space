@@ -17,6 +17,8 @@
 - Testes: `test/linkpv.mjs` (28) `test/imageview.mjs` (28) `test/moveboard.mjs` (30), `test/loops.mjs` (10), `test/place.mjs` (21) e `test/labels.mjs` (32); os testes antigos agora rodam de qualquer pasta (PDF de teste em `test/fixtures/`).
 - **Ferramentas da barra com movimento no hover** (medido no Milanote): o ícone desliza 5 px, sobe e inclina de leve, com sombra. As partes de cada ícone ainda não se mexem.
 - Corrigido: arrastar a ponta de uma linha às vezes parava no meio do caminho.
+- **F enquadra o que está selecionado** e **D mostra o quadro inteiro**, com zoom animado (pedido do Braz, como no Spaces do Magnific). ⇧D continua abrindo o modo de desenho.
+- **Barra flutuante de organizar**: com dois ou mais cartões selecionados aparece uma barrinha em cima da seleção com *Row*, *Column*, *Grid*, *Tidy* (mantém o desenho e acerta alinhamento e espaços) e *Connect*. Os cartões deslizam até o lugar.
 - Cartão de **vídeo, link, áudio ou mapa** criado e deixado vazio **não some mais**: fica no quadro esperando o link (pedido do Braz). Para tirar, selecione e aperte Backspace.
 - No to-do, **Enter no título já vai para a primeira tarefa** (pedido do Braz).
 - **Data de entrega nas tarefas**: toda tarefa aberta com texto já mostra um *Set due date* discreto embaixo (pedido do Braz; no Milanote é preciso ligar pela barra). Clicar nele abre um calendário; a ferramenta **Due date** da barra esconde ou mostra a data daquela tarefa; dá para marcar a hora (*Add due time…*). O chip mostra *Due today*, *Due tomorrow*, *Due 20 Dec* e muda de cor: verde no prazo, laranja para hoje, vermelho atrasada, cinza quando a tarefa é concluída. Clicar no dia marcado tira a data; Backspace com o chip selecionado tira o chip. Sem lembretes por enquanto.
