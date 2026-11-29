@@ -192,15 +192,15 @@ applyTemplate=(f=>function(tpl, boardId, offset={x:40,y:40}){ if(tpl.els) return
   items.lines.forEach(l=>{ const free=!Array.isArray(l); const A=free?{x:offset.x+l.a[0],y:offset.y+l.a[1],el:null}:{x:0,y:0,el:made[l[0]]?.id}, B=free?{x:offset.x+l.b[0],y:offset.y+l.b[1],el:null}:{x:0,y:0,el:made[l[1]]?.id}; if(!free&&(!A.el||!B.el)) return;
     const L=mk('line',{content:{a:A,b:B,startStyle:'none',endStyle:free?'none':'arrow',style:'solid',weight:2,label:'',ctrl:null}}); L.parentId=boardId; L.section='canvas'; L.x=0; L.y=0; L.z=maxZ(boardId)+1; S.els[L.id]=L; }); })(applyTemplate);
 /* ---- a galeria ---- */
-let galCat='Space', galQ='';
+let galCat='Space', galQ='', tgFull=false;   // tgFull: a galeria antiga com as 37 categorias (fora da vista; só para teste)
 function tplUse(tpl){ closeModal(); if(typeof tplClearPreview==='function') tplClearPreview(); commit(); const empty=tplBoardEmpty(); applyTemplate(tpl,S.cur,tplOffset()); const bd=S.els[S.cur]; if(empty && bd && !bd.content.title && S.cur!==S.root) bd.content.title=tpl.name; tplSel=null; tplForced=null; (S.meta.tplDismissed||(S.meta.tplDismissed={}))[S.cur]=1; $('#tplp')?.remove(); render(); save(); setTimeout(fitAll,30); toast('Template "'+tpl.name+'" added'); }
-function galList(){ const q=galQ.trim().toLowerCase(); if(q){ const pool=[...TEMPLATES.filter(t=>t.id!=='blank'), ...tgMy(), ...tgAllNames().map(tgTpl)]; return pool.filter(t=>t.name.toLowerCase().includes(q)); }
-  if(galCat==='Space') return TEMPLATES.filter(t=>t.id!=='blank'); if(galCat==='My templates') return tgMy(); const c=TPL_CATS.find(c=>c.name===galCat); return c?c.items.map(tgTpl):[]; }
+function galList(){ const q=galQ.trim().toLowerCase(); if(q){ const pool=tgFull ? [...TEMPLATES.filter(t=>t.id!=='blank'), ...tgMy(), ...tgAllNames().map(tgTpl)] : [...tplShown(), ...tgMy()]; return pool.filter(t=>t.name.toLowerCase().includes(q)); }
+  if(galCat==='Space') return tgFull ? TEMPLATES.filter(t=>t.id!=='blank') : tplShown(); if(galCat==='My templates') return tgMy(); const c=TPL_CATS.find(c=>c.name===galCat); return c?c.items.map(tgTpl):[]; }
 function galFind(id){ return TEMPLATES.find(t=>t.id===id)||tgMy().find(t=>t.id===id)||(id.startsWith('g:')?tgTpl(id.slice(2)):null); }
-function galDraw(){ const list=galList(); const total=tgAllNames().length+TEMPLATES.length-1;
-  const nav=[['My templates',tgMy().length],['Space',TEMPLATES.length-1],...TPL_CATS.map(c=>[c.name,c.items.length])];
+function galDraw(){ const list=galList(); const total=tgFull ? tgAllNames().length+TEMPLATES.length-1 : tplShown().length+tgMy().length;
+  const nav=tgFull ? [['My templates',tgMy().length],['Space',TEMPLATES.length-1],...TPL_CATS.map(c=>[c.name,c.items.length])] : [['Space',tplShown().length],['My templates',tgMy().length]];
   $('#modal-box').innerHTML=`<div class="galh"><h2>Templates</h2><input id="galq" type="search" placeholder="Search ${total} templates" value="${esc(galQ)}" spellcheck="false"><button class="galx" title="Close">${ICONS.x}</button></div>
-  <div class="galb"><nav class="galn">${nav.map(([n,k],i)=>`<button data-cat="${esc(n)}" class="${!galQ&&galCat===n?'on':''}">${esc(n)}<small>${k}</small></button>${i===1?'<hr>':''}`).join('')}</nav>
+  <div class="galb"><nav class="galn">${nav.map(([n,k],i)=>`<button data-cat="${esc(n)}" class="${!galQ&&galCat===n?'on':''}">${esc(n==='Space'?'Goat Space':n)}<small>${k}</small></button>${tgFull&&i===1?'<hr>':''}`).join('')}</nav>
   <div class="galg">${list.length?list.map(t=>`<button class="galc" data-tid="${esc(t.id)}"><span class="galt">${tgThumb(t)}</span><b>${esc(t.name)}</b>${t.els?`<i class="gald" data-del="${esc(t.id)}" title="Delete this template">${ICONS.x}</i>`:''}</button>`).join(''):`<div class="gale">${galQ?'No template with that name.':galCat==='My templates'?'Nothing here yet. Right-click any board and choose <b>Save as Template</b>.':''}</div>`}</div></div>`;
   const q=$('#galq'); q.oninput=()=>{ galQ=q.value; const pos=q.selectionStart; galDraw(); const n=$('#galq'); n.focus(); n.setSelectionRange(pos,pos); }; }
 function openGallery(){ modal('', 'gal'); galQ=''; galDraw(); $('#modal-box').onclick=ev=>{ if(ev.target.closest('.galx')){ closeModal(); return; }
@@ -209,4 +209,4 @@ function openGallery(){ modal('', 'gal'); galQ=''; galDraw(); $('#modal-box').on
   const b=ev.target.closest('[data-tid]'); if(b){ const t=galFind(b.dataset.tid); if(t) tplUse(t); } }; }
 $('#templates').onclick=openGallery;
 renderTplPicker=(f=>function(){ f(); const foot=$('#tplp .tpf'); if(!foot||foot.querySelector('.tpmore')) return; const m=document.createElement('button'); m.className='tpmore'; m.textContent='More templates'; m.onclick=openGallery; foot.appendChild(m); })(renderTplPicker);
-window.__spaceTpl={cats:TPL_CATS, get:tgTpl, names:tgAllNames, apply:(t,b,o)=>applyTemplate(t,b,o), save:tplSaveBoard, my:tgMy, open:openGallery};
+window.__spaceTpl={full:v=>{ tgFull=!!v; }, shown:tplShown, cats:TPL_CATS, get:tgTpl, names:tgAllNames, apply:(t,b,o)=>applyTemplate(t,b,o), save:tplSaveBoard, my:tgMy, open:openGallery};

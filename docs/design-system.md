@@ -38,6 +38,9 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 - **Versões** (`.snapl`): lista simples, linha com hover `control`; o botão Restore pede um segundo clique e vira `action`.
 - **Cartão de local**: mapa em imagem de 176px, pino `#ff3b30` com sombra, crédito pequeno no canto, nome em 600 e endereço em `text-2` 12px. No escuro o mapa recebe filtro de inversão; sem mapa, fundo `control` com pontilhado.
 
+## Templates (29/11): poucos e bons
+Três templates na galeria (*Goat Space*) e no seletor do canto: Moodboard, Storyboard e Project plan. Regras para um template: nada encostado (mínimo de 20px entre duas peças, 40px entre colunas), textos curtos que dizem o que pôr ali, e espaços de imagem com a proporção do que vai entrar (`.ph.tph`: fundo `control`, ícone de 22px e *Double-click to add an image*). Template novo só entra se for diferente dos que já existem; o teste `test/curated.mjs` cobra sobreposição, respiro e diferença.
+
 ## Espaço (29/11): nada apertado
 Escala 4 · 8 · 12 · 16 · 20 · 24 · 32, em `--sp-1` a `--sp-8` no fim do `style.css`, mais `--row-h: 36px`. Em painéis e popovers: 20px de margem interna; 20px entre blocos (com fio quando muda de assunto); 8px do título de seção ao conteúdo; 12px do texto aos botões; botões de ação empilhados, largura inteira, 36px de altura e 8px entre eles (nunca três na mesma linha); linhas de menu com 36px; ação perigosa por último, separada, vermelha e sem fundo. Janelas de instrução: 32px de margem.
 - **Perfil** (`.pop.profpop`, 320px): abre pela bolinha `#me` (28px, última à direita na barra). Números, *Edit profile* e *Browser extension* lado a lado, e a seção Backup com os botões empilhados. A lixeira não aparece no perfil.

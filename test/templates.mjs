@@ -6,6 +6,7 @@ const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push
 const res = []; const ok = (n, c, info = '') => res.push([c ? 'PASS' : 'FAIL', n, info]);
 let printed = false; process.on('exit', () => { if (!printed) for (const r of res) console.log(r[0], r[1], r[2] ? '— ' + r[2] : ''); });
 await p.goto(url); await p.waitForTimeout(700);
+await p.evaluate(() => window.__spaceTpl.full(true));   // a galeria grande saiu da vista em 29/11; estes testes guardam o código dela
 const ev = (f, a) => p.evaluate(f, a);
 const newBoard = (title = '') => ev(t => { const s = window.__space, S = s.S; const e = s.mk('board', { parentId: 'home', x: 3000 + Math.random() * 2000, y: 3000, z: 9, content: { title: t, cover: null, emoji: null, bg: null } }); S.els[e.id] = e; S.cur = e.id; S.sel.clear(); s.render(); return e.id; }, title);
 // 1. estrutura da galeria
@@ -28,8 +29,8 @@ ok('map / flow / tree templates come with connector lines', all.lines > 30, Stri
 const B1 = await newBoard(''); await p.waitForTimeout(200);
 await p.click('#tplp .tpmore'); await p.waitForTimeout(250);
 ok('empty board: corner picker > More templates opens the gallery', await ev(() => !!document.querySelector('#modal.open .box.gal')));
-ok('left list: My templates, Space, then the 37 categories', await ev(() => { const n = [...document.querySelectorAll('.galn button')].map(x => x.childNodes[0].textContent); return n[0] === 'My templates' && n[1] === 'Space' && n.length === 39; }));
-ok('opens on the Space originals', await ev(() => document.querySelectorAll('.galg .galc').length >= 11 && document.querySelector('.galn .on').textContent.startsWith('Space')));
+ok('left list: My templates, Space, then the 37 categories', await ev(() => { const n = [...document.querySelectorAll('.galn button')].map(x => x.childNodes[0].textContent); return n[0] === 'My templates' && n[1] === 'Goat Space' && n.length === 39; }));
+ok('opens on the Space originals', await ev(() => document.querySelectorAll('.galg .galc').length >= 11 && document.querySelector('.galn .on').textContent.startsWith('Goat Space')));
 await p.click('.galn button[data-cat="Filmmaking"]'); await p.waitForTimeout(150);
 const film = await ev(() => [...document.querySelectorAll('.galg .galc b')].map(x => x.textContent));
 ok('Filmmaking lists its 11 templates', film.length === 11 && film.includes('Beat Sheet') && film.includes('Film Call Sheet'), film.join(','));
@@ -74,6 +75,7 @@ const bb = await ev(id => { const r = document.querySelector(`#world .el[data-id
 await p.mouse.click(bb.x, bb.y, { button: 'right' }); await p.waitForTimeout(200);
 await p.waitForTimeout(300);
 const mi = p.getByText('Save as Template', { exact: true });
+for (let i = 0; i < 3 && !(await mi.count()); i++) { await mi.waitFor({ timeout: 1500 }).catch(() => {}); if (!(await mi.count())) { const b2 = await ev(id => { const r = document.querySelector(`#world .el[data-id="${id}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, B3); await p.mouse.click(b2.x, b2.y, { button: 'right' }); } }
 ok('board menu has "Save as Template"', await mi.count() === 1);
 await mi.click(); await p.waitForTimeout(250);
 const my = await ev(() => window.__spaceTpl.my().map(t => ({ name: t.name, n: t.els.length })));

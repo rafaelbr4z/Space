@@ -467,7 +467,7 @@ function tplPickerCheck(){ if(tplPrev && tplPrev.board!==S.cur){ tplPrev.ids.for
 function tplOffset(){ const kids=canvasKids(S.cur).filter(e=>!tplPrev?.ids.has(e.id)); if(!kids.length) return {x:40,y:40}; const bb=bboxOf(kids); return {x:snap(bb.x0), y:snap(bb.y1+80)}; }
 function renderTplPicker(){ const p=document.createElement('div'); p.id='tplp'; p.dataset.board=S.cur;
   const full=!tplBoardEmpty(); if(full && tplSel==='blank') tplSel=null;
-  const list=[...(full?[]:[{id:'blank',name:'Empty board',desc:'Start from scratch.',th:''}]), ...TEMPLATES.filter(t=>t.id!=='blank')];
+  const list=[...(full?[]:[{id:'blank',name:'Empty board',desc:'Start from scratch.',th:''}]), ...tplShown()];
   p.innerHTML=`<div class="tph"><h3>Choose a template</h3><button class="tpx" title="Close">${ICONS.x}</button></div><div class="tpl-list">${list.map((t,i)=>`<button class="tpi${(tplSel||(full?'':'blank'))===t.id?' on':''}" data-t="${t.id}"><span class="tpth">${t.th||'<i class="s"></i>'}</span><span class="tpm"><b>${esc(t.name)}</b><small>${esc(t.desc||'')}</small></span>${t.id===list[full?0:1].id?'<em>Top pick</em>':''}</button>`).join('')}</div><div class="tpf"><button class="tpuse"${full&&!tplSel?' disabled':''}>${(tplSel&&tplSel!=='blank')?'Use this template':full?'Pick a template':'Continue'}</button></div>`;
   p.addEventListener('pointerdown',ev=>ev.stopPropagation());
   document.body.appendChild(p);

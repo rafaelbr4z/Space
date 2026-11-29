@@ -315,10 +315,10 @@ ok('header has no Fit, Unsorted or Templates buttons', await ev(() => ['#fit', '
 ok('empty board shows template picker bottom-right', await ev(() => { const t = document.querySelector('#tplp'); if (!t) return false; const r = t.getBoundingClientRect(); return r.right > innerWidth - 40 && r.bottom > innerHeight - 120 && t.querySelector('h3').textContent === 'Choose a template'; }));
 await p.click('#tplp .tpi[data-t=moodboard]'); await p.waitForTimeout(150);
 ok('selecting a template previews it on the board', await ev(() => window.__space.canvasKids(window.__space.S.cur).length > 3 && document.body.classList.contains('tpl-preview') && document.querySelector('#tplp .tpuse').textContent === 'Use this template'));
-await p.click('#tplp .tpi[data-t=week]'); await p.waitForTimeout(150);
-ok('switching template replaces the preview', await ev(() => window.__space.canvasKids(window.__space.S.cur).filter(e => e.type === 'column').length === 7));
+await p.click('#tplp .tpi[data-t=storyboard]'); await p.waitForTimeout(150);
+ok('switching template replaces the preview', await ev(() => window.__space.canvasKids(window.__space.S.cur).filter(e => e.type === 'column').length === 6));
 await p.click('#tplp .tpuse'); await p.waitForTimeout(150);
-ok('Use this template keeps it and closes picker', await ev(() => !document.querySelector('#tplp') && !document.body.classList.contains('tpl-preview') && window.__space.canvasKids(window.__space.S.cur).filter(e => e.type === 'column').length === 7));
+ok('Use this template keeps it and closes picker', await ev(() => !document.querySelector('#tplp') && !document.body.classList.contains('tpl-preview') && window.__space.canvasKids(window.__space.S.cur).filter(e => e.type === 'column').length === 6));
 await p.keyboard.press('Control+z'); await p.waitForTimeout(100);
 ok('undo removes the applied template', await ev(() => window.__space.canvasKids(window.__space.S.cur).length === 0));
 await fresh(); await p.waitForTimeout(100); await p.click('#tplp .tpx'); await p.waitForTimeout(80);
@@ -340,9 +340,9 @@ await p.click('#tplp .tpx'); await p.waitForTimeout(80);
 await ev(() => { const s = window.__space; s.commit(); const e = s.mk('note', { content: { html: 'keep me' } }); e.x = 40; e.y = 40; s.addEl(e); s.render(); });
 await p.click('#tplbtn'); await p.waitForTimeout(100);
 ok('on a board with content: no Empty board option, button disabled', await ev(() => !document.querySelector('#tplp .tpi[data-t=blank]') && document.querySelector('#tplp .tpuse').disabled));
-await p.click('#tplp .tpi[data-t=week]'); await p.waitForTimeout(150);
+await p.click('#tplp .tpi[data-t=storyboard]'); await p.waitForTimeout(150);
 await p.click('#tplp .tpuse'); await p.waitForTimeout(150);
-ok('template is added below existing content', await ev(() => { const s = window.__space, k = s.canvasKids(s.S.cur); const n = k.find(e => e.type === 'note' && /keep me/.test(e.content.html)); const cols = k.filter(e => e.type === 'column'); return n && cols.length === 7 && cols.every(c => c.y > n.y + 40) && !document.querySelector('#tplp'); }));
+ok('template is added below existing content', await ev(() => { const s = window.__space, k = s.canvasKids(s.S.cur); const n = k.find(e => e.type === 'note' && /keep me/.test(e.content.html)); const cols = k.filter(e => e.type === 'column'); return n && cols.length === 6 && cols.every(c => c.y > n.y + 40) && !document.querySelector('#tplp'); }));
 
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await p.screenshot({ path: process.env.SHOT || '/tmp/round2.png' });

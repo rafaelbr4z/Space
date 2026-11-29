@@ -1,6 +1,7 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- **Templates: poucos e bons.** A galeria e o seletor do canto passam a mostrar três templates refeitos, cada um diferente do outro e sem nada por cima de nada: **Moodboard** (seis quadros de tamanhos diferentes, paleta, palavras-chave, tipografia e referência de motion), **Storyboard** (seis planos em linha, cada um com quadro 16:9, ação e câmera com tempo) e **Project plan** (briefing, etapas em to-do, pessoas e um quadro para cada fase). Os espaços de imagem já vêm na proporção certa, com o aviso *Double-click to add an image*. As 37 categorias antigas saíram da vista (muitas saíam iguais); *My templates* continua. Sem fotos de exemplo por enquanto.
 - **Perfil pela bolinha no canto direito** da barra de cima (foto ou inicial), no lugar de clicar no nome do Space. Saíram do perfil a lixeira (contagem e botão) e a data do cartão mais antigo.
 - **Backup dentro do perfil**: *Export backup*, *Import a file*, *Restore a version…* e *Reset Goat Space…*, um embaixo do outro. O painel de exportar (seta para baixo) ficou só com exportar e compartilhar.
 - **Mais espaço nos painéis** (perfil e exportar), seguindo uma regra única que agora está no Design System: 20px de margem, 20px entre blocos, botões empilhados de 36px com 8px entre eles.
