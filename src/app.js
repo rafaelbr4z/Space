@@ -114,10 +114,9 @@ function renderTools(){ const t=$('#tools'); t.innerHTML=''; const mode = S.draw
     if(only==='comment'){ add('ccollapse', els.every(e=>e.content.collapsed)?'Expand':'Collapse','collapse',{on:els.every(e=>e.content.collapsed)}); }
     if(only==='sketch'&&one) add('sketchedit','Edit drawing','sketch');
     if(only==='map'&&one) add('mapedit','Place','map');
-    if(els.length>1 && onlyCanvas){ add('distribute','Distribute','alHS'); if(els.filter(e=>!isLine(e)).length>1) add('connect','Connect','connect'); }
+    /* Distribute e Connect saíram daqui: moram na barra flutuante em cima da seleção (arrange.js); os atalhos continuam. */
     add('more','More','more',{title:'More actions'});
-    const g=document.createElement('div'); g.className='grow'; t.appendChild(g);
-    const del=toolBtn('del','Trash','trash',{title:'Move to trash (⌫). Drop cards here too.'}); del.id='trash'; t.appendChild(del);
+    /* a lixeira agora fica sozinha embaixo da barra (#trashbtn), como no Milanote */
   }
   else if(mode==='draw'){ const done=toolBtn('done','Done','check',{cls:'back',title:'Leave draw mode (Esc)'}); t.appendChild(done); t.appendChild(sep()); t.appendChild(toolBtn('pcolor','Color','',{html:`<span class="dot" style="background:${S.pen.color}"></span>`})); t.appendChild(toolBtn('psize','Size','weight')); t.appendChild(toolBtn('pnew','New','plus',{title:'Start a separate drawing'})); }
   else { // text

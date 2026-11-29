@@ -244,8 +244,13 @@ ok('toolbar back in place after closing', await ev(() => !document.querySelector
 
 // ===== 10. customizable toolbar + More
 await fresh();
+const vp10 = p.viewportSize(); await p.setViewportSize({ width: vp10.width, height: 1060 }); await ev(() => window.__space.render()); await p.waitForTimeout(150);
 let tn10 = await toolNames();
 ok('create toolbar fits without More when there is room; no Trash in sidebar', !tn10.includes('More') && !tn10.includes('Trash') && tn10.includes('Heading'), tn10.join('|'));
+const dock10 = await ev(() => { const t = document.querySelector('#tools').getBoundingClientRect(), d = document.querySelector('#trashbtn').getBoundingClientRect(), last = [...document.querySelectorAll('#tools .tool')].pop().getBoundingClientRect(); return { hug: t.bottom - last.bottom, below: d.top - t.bottom, atBottom: innerHeight - d.bottom, sameLeft: Math.abs(d.left - t.left), label: document.querySelector('#trashbtn span').textContent, inHdr: !!document.querySelector('#hdr #trashbtn') }; });
+ok('the sidebar is as tall as its tools, and the Trash sits alone at the bottom-left', dock10.hug >= 0 && dock10.hug <= 16 && dock10.below >= 8 && dock10.atBottom === 12 && dock10.sameLeft <= 1 && dock10.label === 'Trash' && !dock10.inHdr, JSON.stringify(dock10));
+await p.setViewportSize(vp10); await ev(() => window.__space.render()); await p.waitForTimeout(150);
+ok('on a short window the extra tools go to More instead of running into the Trash', await ev(() => { const t = document.querySelector('#tools').getBoundingClientRect(), d = document.querySelector('#trashbtn').getBoundingClientRect(); return t.bottom <= d.top - 8; }));
 await p.click('#tools', { button: 'right', position: { x: 30, y: 200 } }); await p.waitForTimeout(80);
 ok('right-click on toolbar offers Customize toolbar', await ev(() => !!document.querySelector('.tbctx button')));
 await p.click('.tbctx button'); await p.waitForTimeout(80);
@@ -290,12 +295,12 @@ await fresh();
 const d1 = await mkAt('note', 100, 100, { content: { html: '<p>A</p>' } }), d2 = await mkAt('note', 120, 260, { content: { html: '<p>B</p>' } }), d3 = await mkAt('note', 90, 420, { content: { html: '<p>C</p>' } });
 await sel([d1, d2, d3]);
 const tsel = await toolNames();
-ok('multi-select shows Distribute, no Alignment', tsel.includes('Distribute') && !tsel.includes('Alignment'), tsel.join('|'));
-await p.click('#tools [data-tool=distribute]'); await p.click('.pop [data-a=hdist]'); await p.waitForTimeout(100);
+ok('multi-select: Distribute and Connect live in the floating bar now, not in the sidebar; no Alignment', !tsel.includes('Distribute') && !tsel.includes('Connect') && !tsel.includes('Alignment') && await ev(() => !document.querySelector('#selbar').hidden), tsel.join('|'));
+await p.keyboard.press('Control+Alt+Shift+H'); await p.waitForTimeout(100);
 let dd = await ev(ids => ids.map(id => { const e = window.__space.S.els[id]; const n = document.querySelector(`#world .el[data-id="${id}"]`); return { x: e.x, y: e.y, w: n.offsetWidth }; }), [d1, d2, d3]);
 const sx = dd.slice().sort((a, b) => a.x - b.x); const g1 = sx[1].x - (sx[0].x + sx[0].w), g2 = sx[2].x - (sx[1].x + sx[1].w);
 ok('Horizontally: stacked cards become a row with equal gaps', dd.every(o => o.y === dd[0].y) && g1 === g2 && g1 > 0, JSON.stringify(dd));
-await sel([d1, d2, d3]); await p.click('#tools [data-tool=distribute]'); await p.click('.pop [data-a=vdist]'); await p.waitForTimeout(100);
+await sel([d1, d2, d3]); await p.keyboard.press('Control+Alt+Shift+V'); await p.waitForTimeout(100);
 dd = await ev(ids => ids.map(id => { const e = window.__space.S.els[id]; const n = document.querySelector(`#world .el[data-id="${id}"]`); return { x: e.x, y: e.y, h: n.offsetHeight }; }), [d1, d2, d3]);
 const sy = dd.slice().sort((a, b) => a.y - b.y); const v1 = sy[1].y - (sy[0].y + sy[0].h), v2 = sy[2].y - (sy[1].y + sy[1].h);
 ok('Vertically: cards become a column with equal gaps', dd.every(o => o.x === dd[0].x) && v1 === v2 && v1 > 0, JSON.stringify(dd));

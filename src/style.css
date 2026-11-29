@@ -1159,3 +1159,14 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 #selbar .sbs{width:.5px;height:16px;background:var(--glass-line);margin:0 3px}
 @keyframes selbar-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#selbar{animation:none}}
+
+/* ---- Barra lateral do tamanho do conteúdo, com a lixeira separada embaixo (pedido do Braz, como no Milanote) ---- */
+#tools{bottom:auto;max-height:calc(100% - 60px - 84px)}
+#trashbtn.tdock{position:absolute;left:12px;bottom:12px;width:66px;height:54px;z-index:25;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);cursor:pointer;background:var(--glass);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 .5px var(--glass-line),var(--glass-shadow);transition:background .12s,color .12s,transform .18s cubic-bezier(.34,1.56,.64,1)}
+#trashbtn.tdock svg{width:19px;height:19px;stroke-width:1.6}
+#trashbtn.tdock span{font-size:9px;font-weight:500;color:var(--ink-2)}
+#trashbtn.tdock:hover{background:var(--glass-strong)}
+#trashbtn.tdock.over{background:var(--danger-c);color:#fff;transform:scale(1.08)}
+#trashbtn.tdock.over span{color:#fff}
+#app.present #trashbtn,body.docmode #trashbtn{display:none}
+@media (max-width:700px){#trashbtn.tdock{width:52px}#trashbtn.tdock span{display:none}}

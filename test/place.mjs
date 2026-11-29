@@ -83,7 +83,8 @@ await fresh(); await tool('note'); await p.keyboard.type('one'); await p.keyboar
 ok('Enter in a note still makes a new line', await ev(() => { const S = window.__space.S; const n = Object.values(S.els).find(e => e.type === 'note' && e.parentId === S.cur); return /one/.test(n.content.html) && /two/.test(n.content.html) && /<(div|p|br)/.test(n.content.html.replace(/^<p>/, '')); }));
 // cartão de link / vídeo / áudio / mapa vazio fica no quadro esperando o link (antes sumia ao clicar fora)
 await fresh();
-for (const k of ['video', 'link', 'audio', 'map']) { await tool(k); await p.waitForTimeout(120); }
+for (const k of ['video', 'link', 'audio', 'map']) { await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.mouse.click(1250, 850); await p.waitForTimeout(100);   // numa janela baixa parte das ferramentas mora no More
+  if (await ev(k => !!document.querySelector(`#tools [data-tool=${k}]`), k)) await tool(k); else { await p.click('#tools [data-tool=cmore]'); await p.waitForTimeout(150); await p.click(`.pop.mpop [data-mtool=${k}]`); await p.waitForTimeout(220); } await p.waitForTimeout(120); }
 const focusedPh = await ev(() => document.activeElement?.placeholder || '');
 await p.mouse.click(1250, 850); await p.waitForTimeout(200);
 let lk = await ev(() => { const s = window.__space; return s.canvasKids(s.S.cur).filter(e => e.type === 'link').map(e => ({ id: e.id, kind: e.content.kind, url: e.content.url, trashed: !!e.trashed, empty: document.querySelector(`#world .el[data-id="${e.id}"]`)?.classList.contains('empty'), ph: document.querySelector(`#world .el[data-id="${e.id}"] .lin`)?.placeholder })); });
