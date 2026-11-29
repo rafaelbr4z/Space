@@ -42,6 +42,18 @@ function lpvDecode(bytes, type){
 const lpvClean=(s,max)=>{ if(!s) return null; s=String(s).replace(/\s+/g,' ').trim(); if(!s) return null; return s.length>max? s.slice(0,max-1).trimEnd()+'…' : s; };
 
 // lê título, descrição, imagem, favicon e site das tags da página (Open Graph, Twitter, <title>, <link rel=icon>)
+/* Site sem imagem de compartilhamento (og:image): usa a primeira imagem de conteúdo da página (pedido do Braz: todo
+   link tem que ter prévia). Pula ícones, logos, avatares, pixels de rastreio, SVGs e imagens de menu/rodapé. */
+function lpvFirstImage(doc, abs){
+  const bad=/sprite|icon|logo|avatar|emoji|pixel|track|spacer|badge|blank|loading|placeholder|1x1|gravatar/i;
+  const srcOf=im=>{ const ss=im.getAttribute('srcset')||im.getAttribute('data-srcset'); if(ss){ const c=ss.split(',').map(x=>x.trim().split(/\s+/)).filter(x=>x[0]).map(x=>({u:x[0], w:parseFloat(x[1])||0})).sort((a,b)=>b.w-a.w)[0]; if(c) return c.u; }
+    return im.getAttribute('data-src')||im.getAttribute('data-lazy-src')||im.getAttribute('data-original')||im.getAttribute('src')||''; };
+  for(const sc of [doc.querySelector('main'), doc.querySelector('article'), doc.body].filter(Boolean)){
+    for(const im of sc.querySelectorAll('img')){ const w=+im.getAttribute('width')||0, h=+im.getAttribute('height')||0; if((w && w<100) || (h && h<100)) continue;
+      const src=srcOf(im); if(!src || /^data:/i.test(src) || /\.svg(\?|$)/i.test(src)) continue; if(bad.test(src+' '+(im.getAttribute('class')||'')+' '+(im.id||'')+' '+(im.getAttribute('alt')||''))) continue; if(im.closest('nav, footer')) continue;
+      const u=abs(src); if(u) return u; } }
+  return abs(doc.querySelector('video[poster]')?.getAttribute('poster'));
+}
 function lpvParse(html, pageUrl){
   const doc=new DOMParser().parseFromString(html,'text/html');
   let base=pageUrl; try{ const b=doc.querySelector('base[href]')?.getAttribute('href'); if(b) base=new URL(b,pageUrl).href; }catch{}
@@ -49,7 +61,7 @@ function lpvParse(html, pageUrl){
   const meta=(...keys)=>{ for(const k of keys){ const el=doc.querySelector(`meta[property="${k}" i],meta[name="${k}" i],meta[itemprop="${k}" i]`); const v=el?.getAttribute('content'); if(v&&v.trim()) return v.trim(); } return null; };
   const title=lpvClean(meta('og:title','twitter:title')||doc.querySelector('title')?.textContent, 300);
   const description=lpvClean(meta('og:description','twitter:description','description'), 600);
-  const image=abs(meta('og:image:secure_url','og:image','og:image:url','twitter:image','twitter:image:src','image')||doc.querySelector('link[rel="image_src" i]')?.getAttribute('href'));
+  const image=abs(meta('og:image:secure_url','og:image','og:image:url','twitter:image','twitter:image:src','image')||doc.querySelector('link[rel="image_src" i]')?.getAttribute('href')) || lpvFirstImage(doc, abs);
   const site=lpvClean(meta('og:site_name','application-name'), 80);
   const type=(meta('og:type')||'').toLowerCase(); const video=!!(meta('og:video','og:video:url','og:video:secure_url','twitter:player')) || type.startsWith('video');
   // favicon: o maior ícone declarado (apple-touch-icon costuma ter 180px), senão /favicon.ico

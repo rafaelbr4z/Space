@@ -17,6 +17,7 @@
 - Testes: `test/linkpv.mjs` (28) `test/imageview.mjs` (28) `test/moveboard.mjs` (30), `test/loops.mjs` (10), `test/place.mjs` (21) e `test/labels.mjs` (32); os testes antigos agora rodam de qualquer pasta (PDF de teste em `test/fixtures/`).
 - **Ferramentas da barra com movimento no hover** (medido no Milanote): o ícone desliza 5 px, sobe e inclina de leve, com sombra. As partes de cada ícone ainda não se mexem.
 - Corrigido: arrastar a ponta de uma linha às vezes parava no meio do caminho.
+- Prévia de link: site que não tem imagem de compartilhamento agora mostra **a primeira imagem de conteúdo da página** (pula logos, ícones e menus). Vale no app de desktop.
 - **F enquadra o que está selecionado** e **D mostra o quadro inteiro**, com zoom animado (pedido do Braz, como no Spaces do Magnific). ⇧D continua abrindo o modo de desenho.
 - **Barra flutuante de organizar**: com dois ou mais cartões selecionados aparece uma barrinha em cima da seleção com *Row*, *Column*, *Grid*, *Tidy* (mantém o desenho e acerta alinhamento e espaços) e *Connect*. Os cartões deslizam até o lugar.
 - Cartão de **vídeo, link, áudio ou mapa** criado e deixado vazio **não some mais**: fica no quadro esperando o link (pedido do Braz). Para tirar, selecione e aperte Backspace.

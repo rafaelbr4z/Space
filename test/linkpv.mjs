@@ -22,6 +22,9 @@ const MOCK = () => {
     if (u === 'https://x.com/favicon.ico') return new Response('', { status: 404 });
     if (u === 'https://cdn.example/photo.jpg') return H('image/jpeg', await img(1200, 800, '#a50', 'image/jpeg'));
     if (u === 'https://cdn.example/raw') return H('image/png', await img(300, 200, '#05a'));
+    if (u === 'https://blog.example/post') return H('text/html', html('<title>Studio diary</title>', '<nav><img src="/menu.png" width="300" height="200"></nav><header><img src="/logo.png" alt="logo"></header><img src="/px.gif" width="1" height="1"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><main><p>Text</p><img class="hero" src="/tiny.jpg" srcset="/small.jpg 400w, /big.jpg 1600w" alt="Styleframe"><img src="/second.jpg"></main>'));
+    if (u === 'https://blog.example/big.jpg') return H('image/jpeg', await img(1600, 900, '#639', 'image/jpeg'));
+    if (u === 'https://blog.example/favicon.ico') return new Response('', { status: 404 });
     if (u === 'https://new.example/') return H('text/html', html('<meta property="og:title" content="Second site">'));
     if (u === 'https://new.example/favicon.ico') return new Response('', { status: 404 });
     throw new TypeError('Failed to fetch');
@@ -112,6 +115,11 @@ await p.waitForTimeout(400);
 await p.screenshot({ path: '/tmp/space-test-lpv-board.png' });
 // 12. continua depois de reabrir (IndexedDB), sem rede
 await p.waitForTimeout(500);
+// site sem imagem de compartilhamento: usa a primeira imagem de conteúdo da página
+await p.keyboard.press('Escape'); await ev(() => { const s = window.__space; s.S.sel.clear(); const v = s.view(); v.x = 100; v.y = 60; v.z = 1; s.applyView(); s.render(); }); await p.waitForTimeout(150);
+const LF = await mkLink(700, 620); await typeUrl(LF, 'https://blog.example/post'); await waitIdle(); await p.waitForTimeout(300);
+const lf = await el(LF); const lfCalls = await ev(() => window.__LPV_CALLS.map(c => c[0]).filter(u => /blog\.example/.test(u)));
+ok('a site with no share image gets the first content image of the page as preview', lf.content.preview?.title === 'Studio diary' && !!lf.content.pvBlob && lfCalls.includes('https://blog.example/big.jpg') && !lfCalls.some(u => /logo|menu|px\.gif|tiny|second/.test(u)), JSON.stringify([lf.content.preview?.title, !!lf.content.pvBlob, lfCalls]));
 const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(e.message));
 await p2.goto(url); await p2.waitForTimeout(900);
 const after = await p2.evaluate(id => { const S = window.__space.S; S.cur = S.els[id].parentId; window.__space.render(); return new Promise(r => setTimeout(() => { const n = document.querySelector(`#world .el[data-id="${id}"]`); const im = n && n.querySelector('img.pv'); r({ t: n && n.querySelector('.lt').textContent, img: !!im && im.src.startsWith('blob:') && im.naturalWidth > 0, can: window.__lpv.lpvCan() }); }, 700)); }, L1);
