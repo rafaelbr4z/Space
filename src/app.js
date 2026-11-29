@@ -136,7 +136,7 @@ function elNode(e){
   const n=document.createElement('div'); n.className='el '+e.type; n.dataset.id=e.id;
   if(e.color && e.type!=='board' && e.type!=='alias' && e.type!=='column'){ n.classList.add('has-color'); n.style.setProperty('--c', e.color); }
   if(e.bg && BG_TYPES.has(e.type)){ if(e.bg==='transparent') n.classList.add('transparent'); else { n.classList.add('has-bg'); n.style.setProperty('--cbg', e.bg); } }
-  if(e.section==='canvas'){ n.style.left=e.x+'px'; n.style.top=e.y+'px'; n.style.zIndex=e.z||0; if(e.w) n.style.width=e.w+'px'; }
+  if(e.section==='canvas'){ n.style.left=e.x+'px'; n.style.top=e.y+'px'; n.style.zIndex=e.z||0; if(e.w && e.type!=='alias') n.style.width=e.w+'px'; /* atalho tem a largura fixa do quadro */ }
   if(S.sel.has(e.id)) n.classList.add('sel'); if(e.locked) n.classList.add('locked');
   const c=e.content;
   switch(e.type){
@@ -159,7 +159,7 @@ function elNode(e){
   }
   lblPills(n,e);
   if(e.type!=='comment' && e.section!=='attached') attachComments(n,e);
-  if(e.section==='canvas' && !['board','line','drawing'].includes(e.type) && !n.classList.contains('iconview') && !(e.type==='link'&&!c.url)){ const rz=document.createElement('div'); rz.className='rz'; rz.title='Drag to resize'; n.appendChild(rz); }
+  if(e.section==='canvas' && !['board','alias','line','drawing'].includes(e.type) && !n.classList.contains('iconview') && !(e.type==='link'&&!c.url)){ const rz=document.createElement('div'); rz.className='rz'; rz.title='Drag to resize'; n.appendChild(rz); }
   return n;
 }
 

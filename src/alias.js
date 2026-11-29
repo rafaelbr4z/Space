@@ -3,7 +3,7 @@
    cartões nele e a contagem valem para o quadro original. Título, cor e ícone definidos no atalho valem só para ele;
    sem eles, o atalho acompanha o original. content.orig guarda título/cor/ícone do dia da criação, para o atalho
    continuar reconhecível se o original for apagado. Nunca caminhe por linkTo em laços de pais/filhos. */
-const ALIAS = { DX:60, DY:50, LINK:'space://board/' };   // Milanote: +6 e +5 unidades da grade ao lado do original
+const ALIAS = { LINK:'space://board/' };
 const isAlias = e => !!e && e.type==='alias';
 const isBoardish = e => !!e && (e.type==='board' || e.type==='alias');
 function aliasTarget(e){ const t=isAlias(e) ? S.els[e.content.linkTo] : null; return t && t.type==='board' ? t : null; }
@@ -20,11 +20,19 @@ function aliasView(e){
 }
 function aliasMake(board){ return mk('alias',{content:{linkTo:board.id, orig:{title:board.content.title||'', color:board.color||null, icon:board.content.icon||null, emoji:board.content.emoji||null}}}); }
 
+/* Onde o atalho novo nasce: à direita do original, alinhado pelo topo, 40 px de espaço, pulando o que estiver no caminho.
+   (No Milanote ele nasce +6/+5 unidades da grade, meio por cima do original; o Braz pediu sem sobreposição.) */
+function aliasSpot(board){
+  const G=PLACE.GAP; const rc=k=>nodesFor(k.id)[0] ? elRect(k) : {x:k.x, y:k.y, ...placeSize(k)}; const o=rc(board);
+  const rects=canvasKids(board.parentId).filter(k=>!isLine(k)).map(rc); let x=snap(o.x+o.w+G); const y=board.y;
+  for(let g=0; g<200; g++){ const h=rects.find(r=>x<r.x+r.w+G/2 && x+o.w>r.x-G/2 && y<r.y+r.h+G/2 && y+o.h>r.y-G/2); if(!h) break; x=snap(h.x+h.w+G); }
+  return {x, y};
+}
 /* Create a Shortcut to This Board: nasce ao lado do original e fica selecionado. */
 function aliasCreateFor(board){
   if(!board || board.type!=='board') return null;
   commit(); const e=aliasMake(board); e.parentId=board.parentId; e.section=board.section; S.els[e.id]=e;
-  if(board.section==='canvas'){ e.x=snap(board.x+ALIAS.DX); e.y=snap(board.y+ALIAS.DY); e.z=maxZ(board.parentId)+1; }
+  if(board.section==='canvas'){ const sp=aliasSpot(board); e.x=sp.x; e.y=sp.y; e.z=maxZ(board.parentId)+1; }
   else { e.index=board.index+0.5; renumber(board.parentId, board.section); }
   S.sel.clear(); S.sel.add(e.id); render(); save(); return e;
 }

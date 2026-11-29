@@ -33,10 +33,16 @@ let m = await menu(ids.Refs);
 ok('board menu: Create a Shortcut + Copy a Link, no Find Original', m.includes('Create a Shortcut to This Board') && m.includes('Copy a Link to This Board') && !m.includes('Find Original Board') && m.includes('Duplicate'), m.join('|'));
 await act('mkalias');
 let al = await aliases(); const A = al[0]?.id; const refs = await el(ids.Refs);
-ok('shortcut is created 60/50 px beside the original, in the same board, selected', al.length === 1 && al[0].linkTo === ids.Refs && al[0].x === refs.x + 60 && al[0].y === refs.y + 50 && al[0].parentId === ids.Work && await ev(a => { const S = window.__space.S; return S.sel.size === 1 && S.sel.has(a); }, A), JSON.stringify(al));
+ok('shortcut is created to the right of the original, same top, 40 px apart, selected', al.length === 1 && al[0].linkTo === ids.Refs && al[0].x === refs.x + 140 && al[0].y === refs.y && al[0].parentId === ids.Work && await ev(a => { const S = window.__space.S; return S.sel.size === 1 && S.sel.has(a); }, A), JSON.stringify(al));
 const look = id => ev(id => { const n = document.querySelector(`#world .el[data-id="${id}"]`); return { cls: n.className, title: n.querySelector('.bt').textContent, count: n.querySelector('.bn').textContent, bc: n.style.getPropertyValue('--bc'), badge: !!n.querySelector('.alb svg') }; }, id);
 let lk = await look(A);
 ok('shortcut looks like the original: title, colour, item count, plus the arrow badge', /\bboard\b/.test(lk.cls) && /\balias\b/.test(lk.cls) && lk.title === 'Refs' && lk.count === '3 items' && lk.bc === '#4ebafd' && lk.badge, JSON.stringify(lk));
+const box = id => ev(id => { const n = document.querySelector(`#world .el[data-id="${id}"]`); const r = n.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), rz: !!n.querySelector('.rz') }; }, id);
+const bA = await box(A), bR = await box(ids.Refs);
+ok('selected shortcut has the same box as a board: same size, no resize handle', bA.w === bR.w && bA.h === bR.h && !bA.rz && !bR.rz, JSON.stringify([bA, bR]));
+await ev(a => { const s = window.__space; s.S.els[a].w = 260; s.render(); }, A);
+ok('a shortcut that was stretched before the fix goes back to the board size', (await box(A)).w === bR.w, JSON.stringify(await box(A)));
+await ev(a => { const s = window.__space; delete s.S.els[a].w; s.render(); }, A);
 ok('the original has no badge', await ev(id => !document.querySelector(`#world .el[data-id="${id}"] .alb`), ids.Refs));
 await p.screenshot({ path: '/tmp/space-test-alias.png' });
 
@@ -143,7 +149,14 @@ await ev(rf => { const s = window.__space; const kill = id => { Object.values(s.
 lk = await look(A);
 ok('original deleted for good: shortcut keeps the name it had and says so', /\bmissing\b/.test(lk.cls) && lk.count === 'original deleted' && lk.title === 'Refs', JSON.stringify(lk));
 
-// 14. desfazer a criação
+// 14. com algo no caminho, o atalho pula para o próximo espaço livre
+await ev(() => { const s = window.__space; s.S.inboxOpen = false; s.S.sel.clear(); const v = s.view(); v.x = 100; v.y = 60; v.z = 1; s.applyView(); s.render(); }); await p.waitForTimeout(150);
+const blk = await ev(o => { const s = window.__space; const b = s.S.els[o]; const n = s.mk('note', { parentId: b.parentId, x: b.x + 140, y: b.y, z: 9, content: { html: '<p>in the way</p>' } }); s.S.els[n.id] = n; s.render(); return { id: n.id, x: n.x }; }, ids.Other);
+m = await menu(ids.Other); await act('mkalias');
+const sk = (await aliases()).find(a => a.linkTo === ids.Other && a.section === 'canvas'); const oth = await el(ids.Other);
+ok('with a card in the way, the shortcut goes to the next free spot on the same row', !!sk && sk.y === oth.y && sk.x >= blk.x + 340 + 40 && await ev(a => { const s = window.__space; const r = id => document.querySelector(`#world .el[data-id="${id}"]`).getBoundingClientRect(); const me = r(a); return s.canvasKids(s.S.cur).filter(k => k.id !== a && k.type !== 'line').every(k => { const o = r(k.id); return me.right <= o.left || me.left >= o.right || me.bottom <= o.top || me.top >= o.bottom; }); }, sk.id), JSON.stringify(sk));
+await ev(({ a, n }) => { const s = window.__space; s.S.sel.clear(); delete s.S.els[a]; delete s.S.els[n]; s.render(); }, { a: sk.id, n: blk.id });
+// 15. desfazer a criação
 await ev(() => { const s = window.__space; s.S.inboxOpen = false; s.S.sel.clear(); const v = s.view(); v.x = 100; v.y = 60; v.z = 1; s.applyView(); s.render(); }); await p.waitForTimeout(150);
 m = await menu(ids.Other); await act('mkalias'); const n1 = (await aliases()).filter(a => a.linkTo === ids.Other && a.section === 'canvas').length;
 await p.keyboard.press('Escape'); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);

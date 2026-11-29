@@ -49,5 +49,6 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 - Abrir o atalho navega para o quadro ligado guardando `preferredAliasId`; o breadcrumb entra pelo quadro do atalho. Caminho preferido que revisita um quadro é descartado. Soltar cartões no atalho usa o id físico (vão para o original).
 - Find Original: abre o quadro que contém o original com ele destacado; sem acesso, original na raiz ou na lixeira → aviso "Unable to find the board containing the original".
 - Tooltip do selo: "Shortcut". Ferramentas: Color, Icon, Rename (sem Label).
+- Diferença combinada com o Braz: no Space o atalho novo nasce à direita do original, alinhado pelo topo, 40 px de espaço, sem sobrepor.
 - Não confirmado: posição e desenho exatos do selo (o CSS não vem nos source maps). No Space ele fica no canto inferior esquerdo do ícone.
 
