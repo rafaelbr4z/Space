@@ -72,6 +72,13 @@ ok('lands in Home Unsorted even with another board open', cur === bid && box[0].
 await ev(() => window.__space.openBoard(window.__space.S.root)); await p.waitForTimeout(300);
 await p.screenshot({ path: 'test/capture-unsorted.png' });
 
+// ---- Unsorted cheio: os cartões não espremem, a lista rola ----
+await p.click('#inbox-btn, #inboxbtn, [data-act="inbox"]', { timeout: 1500 }).catch(() => p.mouse.click(1336, 76)); await p.waitForTimeout(700);
+const full = await ev(() => { const l = document.querySelector('#inbox .il'); const els = [...l.querySelectorAll('.el')]; return { n: els.length, squeezed: els.filter(e => e.scrollHeight - e.getBoundingClientRect().height > 1.5).length, scrolls: l.scrollHeight > l.clientHeight + 50, shown: !!l.offsetParent }; });
+ok('a full Unsorted scrolls instead of squeezing the cards', full.shown && full.n > 50 && full.squeezed === 0 && full.scrolls, JSON.stringify(full));
+await p.screenshot({ path: 'test/capture-unsorted.png' });
+await p.keyboard.press('Escape'); await ev(() => { const c = [...document.querySelectorAll('#inbox .hbtn')].find(x => x.textContent === 'Close'); if (c && c.offsetParent) c.click(); }); await p.waitForTimeout(300);
+
 // ---- outra extensão: pergunta de novo ----
 await recv(EXT2, { items: [] }); await p.waitForTimeout(150);
 ok('a different extension has to be approved too', await ev(() => !!document.querySelector('#capyes')) && await modalOpen());
