@@ -2,6 +2,13 @@
 
 ## Próxima versão (feat-space-braz)
 
+## v0.9.9 — 2026-11-29
+Primeira rodada de testes do Braz no app instalado.
+- **To-do: Enter numa tarefa vai para a próxima tarefa.** No app instalado o Enter voltava para o título (e o texto seguinte era escrito no título). Pelo mesmo defeito, o Backspace numa tarefa vazia podia mandar a lista inteira para a lixeira; agora some só a tarefa. A causa: a tecla já resolvida pela tarefa seguia para o atalho geral, que no motor do app instalado (WebKit) não reconhecia mais o campo e tratava o Enter como "editar o título". Os testes rodavam em outro motor e não viam.
+- **Calendário da tarefa: Enter confirma a data**, fecha o calendário e devolve o cursor para a tarefa (antes pulava para o título). O Enter seguinte abre a próxima tarefa.
+- **Extensão já instalada: só Connect.** Depois de um *Reset Goat Space* (ou num Space novo) o app pedia para instalar a extensão de novo. Agora ele lembra que a extensão já está no navegador e a janela mostra só o botão **Connect**; os passos de instalação ficam a um clique (*Show the install steps*).
+- **Aviso quando chega do navegador.** Ao salvar algo pela extensão com o Goat Space atrás, o sistema mostra uma notificação ("Saved to Goat Space", com o título do item) e toca um som. Com o app na frente continua só o aviso de dentro dele.
+
 ## v0.9.8 — 2026-11-29
 - **O app instalado passa a se chamar Goat Space**, com o ícone novo (mosaico de quatro cartões). Os dados continuam no mesmo lugar: o identificador do app não mudou. Quem atualizar por dentro do app continua com o arquivo `Space.app` na pasta Aplicativos; para trocar o nome do arquivo, baixe o `.dmg` novo uma vez.
 - **Backup automático em arquivo** (app de desktop): uma vez por dia, com o app aberto, o Goat Space grava sozinho uma cópia completa (quadros, cartões e imagens) em **Documentos › Goat Space Backups**, com a data no nome (`goat-space-2026-11-29.json`). Guarda os cinco mais recentes, não grava de novo se nada mudou, e o arquivo é o mesmo do *Export backup*: volta pelo *Import a file*. O perfil mostra quando foi o último e tem o botão **Show the backup folder**. Se o arquivo não puder ser gravado, o perfil avisa. As versões automáticas dentro do app continuam como estavam.

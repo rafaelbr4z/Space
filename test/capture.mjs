@@ -85,7 +85,8 @@ ok('a different extension has to be approved too', await ev(() => !!document.que
 await p.click('#capno'); await p.waitForTimeout(100);
 
 // ---- janela "Save from your browser" ----
-await ev(() => { window.__spaceCap.state().lastSeen = 0; window.__spaceCap.setup(true); }); await p.waitForTimeout(200);
+// (a segunda extensão já foi vista e recusada, então a janela abriria no modo "só Connect"; aqui pedimos os passos, como o botão Show the install steps)
+await ev(() => { window.__spaceCap.state().lastSeen = 0; window.__spaceCap.setup(true, true); }); await p.waitForTimeout(200);
 const st = await ev(() => ({ h: document.querySelector('.capset h2')?.textContent, steps: document.querySelectorAll('.capsteps li').length, later: document.querySelector('#capdone')?.textContent, done: document.querySelector('#capdone2')?.textContent, status: document.querySelector('.capst span')?.textContent, on: document.querySelector('.capst').classList.contains('on'), text: document.querySelector('.capset').innerText }));
 ok('setup window explains the extension in 4 steps', st.h === 'Save from your browser' && st.steps === 4 && /chrome:\/\/extensions/.test(st.text) && /Developer mode/.test(st.text) && /Goat Space Extension/.test(st.text) && /Connect/.test(st.text), JSON.stringify(st));
 ok('first run offers Do this later and Done', st.later === 'Do this later' && st.done === 'Done');

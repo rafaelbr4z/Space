@@ -12,7 +12,9 @@ let dueFocus=null;                         // tarefa com o cursor (para a ferram
 function dueShown(t){ const c=t.content; if(c.showDue===true) return true; if(c.showDue===false) return false; return !!(c.text||'').trim() && !c.done; }
 /* Enter no título do to-do: cursor na primeira tarefa (cria uma se a lista estiver vazia). */
 function tasksFocusFirst(listId){ let k=listKids(listId)[0]; if(!k){ commit(); k=mk('task',{parentId:listId,section:'list',index:0}); S.els[k.id]=k; render(); save(); }
-  const tx=document.querySelector(`.task[data-tid="${k.id}"] .tx`); if(!tx) return; tx.focus(); const r=document.createRange(); r.selectNodeContents(tx); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+  tasksFocusAt(k.id); }
+/* cursor no fim do texto de uma tarefa */
+function tasksFocusAt(tid){ const tx=document.querySelector(`.task[data-tid="${tid}"] .tx`); if(!tx) return; tx.focus(); const r=document.createRange(); r.selectNodeContents(tx); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
 const dueDay0 = d => { const x=new Date(d); x.setHours(0,0,0,0); return x; };
 const dueSameDay = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
 
@@ -114,6 +116,7 @@ document.addEventListener('dblclick', ev=>{ if(ev.target.closest?.('.task .due')
 document.addEventListener('keydown', ev=>{
   if(!dueSel) return; if(!dueSel.pop.isConnected){ dueClose(); return; }
   if(ev.key==='Escape'){ ev.preventDefault(); ev.stopImmediatePropagation(); dueClose(); return; }
+  if(ev.key==='Enter' && !ev.isComposing){ ev.preventDefault(); ev.stopImmediatePropagation(); const tid=dueSel.tid; dueClose(); const k=S.els[tid]; if(k) tasksFocusAt(tid); return; }   // Enter confirma a data e devolve o cursor para a tarefa
   if((ev.key==='Backspace' || ev.key==='Delete') && !ev.target.closest?.('input')){ ev.preventDefault(); ev.stopImmediatePropagation(); dueRemove(dueSel.tid); }
 }, true);
 /* Ferramentas da barra. */

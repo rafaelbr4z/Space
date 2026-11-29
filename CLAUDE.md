@@ -16,7 +16,7 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, push.mjs, share.mjs, filebackup.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, push.mjs, share.mjs, filebackup.mjs, todoenter.mjs, reconnect.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
@@ -36,7 +36,9 @@ npx tauri dev | npx tauri build
 - Ícone novo: além de `src/icons_heroicons.py`, a chave precisa entrar no `MAP` do `build.py`, senão `ICONS.<nome>` sai `undefined` sem erro.
 - Lembretes (`src/remind.js`): `content.remind` + `content.reminded` na tarefa; `remFix(c)` depois de qualquer mudança de data ou lembrete. Tarefas não têm nó próprio com `data-id`: para redesenhar os chips use `dueRowSync(tid)`, não `refreshEl`.
 - Backup em arquivo (`src/filebackup.js`): só no app de desktop, uma vez por dia, em `Documentos/Goat Space Backups` (cinco últimos). O estado fica em `S.meta.fileBackup`. Não mude o nome da pasta nem o formato do nome do arquivo: a limpeza dos antigos só apaga o que casa com `goat-space-AAAA-MM-DD.json`. Precisa das permissões `fs:allow-mkdir`, `fs:allow-read-dir` e `fs:allow-remove` (capabilities).
-- Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza.
+- Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza. A única exceção, pedida por ele em 29/11, é o som da notificação do sistema quando algo chega pela extensão (`capNotify` em `capture.js`).
+- **O app instalado roda em WebKit, os testes em Chromium.** Diferença que já causou defeito (v0.9.8): no WebKit um campo que saiu da página deixa de ser `isContentEditable`. Tratador de tecla que resolve a tecla e chama `render()` precisa de `ev.stopPropagation()`, senão a tecla segue para o atalho geral como se ninguém estivesse digitando. `test/todoenter.mjs` faz o Chromium se comportar igual. Mudança em teclado/foco: conferir também no app real (Xvfb + xdotool).
+- Extensões já vistas ficam em `localStorage['goat-ext']` (fora do documento, para sobreviver ao Reset); `capKnown()` diz quais ainda não estão conectadas a este Space.
 - `S.els` tem elementos que não são cartões (`qnroot`, `labeldef`, `parentId:null`): filtre por tipo/seção ao varrer tudo.
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.
 - Não mude `GEN` (apaga os dados de todo mundo) nem a porta 47470 do app de desktop (troca a origem e esconde os dados salvos).

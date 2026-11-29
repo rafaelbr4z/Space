@@ -33,6 +33,7 @@ src/
   mapcard.js      Cartão de local: geocodificação (Nominatim) guardada em content.geo + mapa em ladrilhos
   remind.js       Lembretes das tarefas: confere a cada 20 s, cartão no canto de cima + notificação do sistema
   share.js        Compartilhar um quadro por arquivo: exporta a subárvore com labels e blobs; importa com ids novos
+  (capture.js também guarda em localStorage['goat-ext'] as extensões já vistas e manda a notificação do sistema quando algo chega)
   filebackup.js   Backup automático em arquivo (desktop): 1 por dia em Documentos/Goat Space Backups, cinco últimos, estado em S.meta.fileBackup
   capture.js      Receber do navegador: itens da extensão caem no Unsorted do Home; pergunta de conectar; janela "Save from your browser"
 build.py          junta tudo num HTML só, embute os ícones Lucide e gera as três saídas
