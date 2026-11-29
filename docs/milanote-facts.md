@@ -60,3 +60,21 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 - Data nova sem hora vale 17:00. Clicar no dia já marcado tira a data e deixa o popup aberto. As mudanças são temporárias enquanto o popup está aberto e viram um passo de desfazer ao fechar. Backspace/Delete com o chip selecionado remove.
 - No Space: sem lembrete (não há notificações); hora sempre em 24h no chip. Diferença pedida pelo Braz: o "Set due date" já aparece embaixo de toda tarefa aberta com texto (sem ligar pela barra), e Enter no título do to-do vai para a primeira tarefa.
 
+
+## Sons de interface e ícones animados da barra (3.46, lido em 28/11/2026)
+Sons (client/sounds; atrás da flag de experimento `uxSounds`, então nem toda conta ouve). howler.js, tudo pré-carregado, volume mestre fixo 0,07. Cada som tem variações sorteadas, nunca a mesma duas vezes seguidas.
+- CardPickup (4 variações): começar a arrastar cartão, ferramenta da barra ou ponta de linha (não o ponto de curva).
+- CardDrop (3): soltar no quadro/coluna/Unsorted; criar no lugar (duplo clique, botão direito, colar, duplicar, tirar tarefa da lista); ponta de linha solta sem conectar.
+- BoardDrop (1): soltar dentro de um quadro que não está aberto (ícone, breadcrumb).
+- LineConnect (2): ponta de linha conectou num cartão; comentário grudou num cartão.
+- DeleteSomething (1): mandar para a lixeira; apagar tarefa.
+- CheckboxTick / CheckboxUntick: tarefa, checkbox, label na lista. Untick usa o mesmo arquivo de TaskNewTaskAppear.
+- TaskNewTaskAppear: tarefa nova (não a primeira de uma lista recém-criada).
+- PopupOpen: popover da barra, menu de botão direito (só ao abrir).
+- RollOver (4): passar o mouse numa ferramenta de criar; DoubleRollOver (2) na ferramenta Color.
+- SwitchToggleOn/Off: chaves liga/desliga. Error: clicar numa ferramenta que precisa ser arrastada (com o tremor `bounce-alert`, 0,4 s: 16 px → 0 → 4,8 px → 0, e o balão "Drag me").
+- Só de equipe: RemoteUserSelect/Deselect, CommentAdd, ReactionAdd.
+
+Ícones da barra no hover (CSS medido no site):
+- Ferramenta arrastável: o conteúdo desliza 5 px para a direita; o ícone sobe 1 px e gira −2,25° em 0,3 s com cubic-bezier(.34,1.8,.5,1); sombra `drop-shadow(-3px 2px 4px)` aparece em 0,12 s. Na volta: 0,12 s ease-in-out. `prefers-reduced-motion`: sem movimento.
+- Partes do ícone em 0,35 s com cubic-bezier(.34,1.56,.64,1): nota (linhas abrem 0,4 px), comentário (linhas ±0,6 px), quadro (pontos abrem 0,35 px e clareiam), coluna (título estica 1,15×), tabela (linhas abrem 1 px), to-do (caixas somem e os ticks se desenham em sequência), link (as duas metades se afastam e voltam), cor (cartões abrem em leque 1°, o da frente sobe 1,04×), documento (dobra encolhe 0,8×), áudio (barras pulsam), mapa (pino sobe e quica), vídeo (círculo gira −12°, play 1,1×).

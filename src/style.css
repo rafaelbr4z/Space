@@ -1141,3 +1141,10 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .pop.duepop .dt .tin{flex:none;height:28px;padding:0 8px;border-radius:7px;border:0;background:var(--card-2);color:var(--ink);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;color-scheme:light dark}
 .pop.duepop .dt .clr{margin-left:auto;color:var(--accent);font-size:13px;height:28px;padding:0 6px}
 .pop.duepop .dt .clr:hover{text-decoration:underline}
+
+/* ---- Ferramentas de criar no hover (medido no Milanote 3.46): o conteúdo desliza 5 px para o lado do quadro, o ícone
+   sobe 1 px e inclina -2,25 graus com um leve passar do ponto, e ganha sombra. Volta em 0,12 s. ---- */
+.tool.draggable i,.tool.draggable span{transition:translate .12s ease-in-out,transform .12s ease-in-out,filter .12s ease-in-out}
+.tool.draggable:hover i,.tool.draggable:hover span{translate:5px 0}
+.tool.draggable:hover i{transform:translate3d(0,-1px,0) rotate(-2.25deg);filter:drop-shadow(-3px 2px 4px rgba(0,0,0,.28));transition:translate .12s ease-in-out,transform .3s cubic-bezier(.34,1.8,.5,1),filter .12s ease-in-out}
+@media (prefers-reduced-motion:reduce){.tool.draggable:hover i,.tool.draggable:hover span{translate:none;transform:none}}
