@@ -81,6 +81,20 @@ await fresh(); await tool('board'); await p.keyboard.type('Brand'); await p.keyb
 ok('Enter in a board title finishes it', await ev(() => { const S = window.__space.S; const b = Object.values(S.els).find(e => e.type === 'board' && e.parentId === S.cur); const t = document.querySelector('#world .el.board .bt'); return b.content.title === 'Brand' && !t.isContentEditable && S.cur === b.parentId; }));
 await fresh(); await tool('note'); await p.keyboard.type('one'); await p.keyboard.press('Enter'); await p.keyboard.type('two'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
 ok('Enter in a note still makes a new line', await ev(() => { const S = window.__space.S; const n = Object.values(S.els).find(e => e.type === 'note' && e.parentId === S.cur); return /one/.test(n.content.html) && /two/.test(n.content.html) && /<(div|p|br)/.test(n.content.html.replace(/^<p>/, '')); }));
+// cartão de link / vídeo / áudio / mapa vazio fica no quadro esperando o link (antes sumia ao clicar fora)
+await fresh();
+for (const k of ['video', 'link', 'audio', 'map']) { await tool(k); await p.waitForTimeout(120); }
+const focusedPh = await ev(() => document.activeElement?.placeholder || '');
+await p.mouse.click(1250, 850); await p.waitForTimeout(200);
+let lk = await ev(() => { const s = window.__space; return s.canvasKids(s.S.cur).filter(e => e.type === 'link').map(e => ({ id: e.id, kind: e.content.kind, url: e.content.url, trashed: !!e.trashed, empty: document.querySelector(`#world .el[data-id="${e.id}"]`)?.classList.contains('empty'), ph: document.querySelector(`#world .el[data-id="${e.id}"] .lin`)?.placeholder })); });
+ok('empty video, link, audio and map cards stay on the board after clicking away', lk.length === 4 && lk.every(c => c.empty && !c.url && !c.trashed) && lk.map(c => c.kind).sort().join() === 'audio,link,map,video' && /Google Maps/.test(focusedPh), JSON.stringify(lk.map(c => [c.kind, c.empty])) + ' ' + focusedPh);
+const vid = lk.find(c => c.kind === 'video'); ok('the empty video card keeps its hint', vid.ph === 'Paste a link from YouTube or Vimeo', vid.ph);
+await p.click(`#world .el[data-id="${vid.id}"] .lin`); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+ok('Esc on the empty card leaves the field and keeps the card', await ev(id => !!window.__space.S.els[id] && !window.__space.S.els[id].trashed && document.activeElement?.className !== 'lin', vid.id));
+await p.click(`#world .el[data-id="${vid.id}"] .lin`); await p.keyboard.type('youtube.com/watch?v=dQw4w9WgXcQ'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+ok('typing the link later fills the same card', await ev(id => { const e = window.__space.S.els[id]; return e && /^https:\/\/youtube\.com\/watch\?v=dQw4w9WgXcQ/.test(e.content.url) && !document.querySelector(`#world .el[data-id="${id}"]`).classList.contains('empty'); }, vid.id));
+const au = lk.find(c => c.kind === 'audio'); await ev(id => { const s = window.__space; s.S.sel = new Set([id]); s.render(); }, au.id); await p.keyboard.press('Backspace'); await p.waitForTimeout(200);
+ok('an empty card can still be removed: select it and press Backspace', await ev(id => window.__space.S.els[id]?.trashed === true, au.id));
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await b.close();
 for (const r of res) console.log(r[0], r[1], r[2] ? '— ' + r[2] : '');
