@@ -24,6 +24,7 @@ src/
   moveboard.js    Move to Board: painel com busca no menu de botão direito, regra de destino, aviso "Moved to"
   place.js        flushEdit (salva o campo em edição antes de redesenhar), contagem da coluna, regra de posição ao criar pela barra
   labels.js       Labels: definições (type 'labeldef'), pílulas no cartão, popup da ferramenta, label selecionada
+  alias.js        Atalho de quadro (type 'alias'): o que mostra, criar, abrir, caminho no topo, duplicar, link
 build.py          junta tudo num HTML só, embute os ícones Lucide e gera as três saídas
 vendor/           package.json com lucide-static (ícones) + vendor/libs (html2canvas, jsPDF, JSZip)
 assets/icon.svg   ícone do app (fonte); `npx tauri icon assets/icon.png -o src-tauri/icons` gera os demais
@@ -35,7 +36,7 @@ docs/             design system, fatos do Milanote (REA), relatório de compara�
 
 ## Como o build monta o JavaScript
 
-`app.js` é uma IIFE. Perto do fim dele existe o marcador `/*@@PARITY@@*/`, logo antes de `seed e boot`. O `build.py` troca o marcador pelo conteúdo de `parity.js` + `parity2.js` + `desktop.js` + `linkpv.js` + `imageview.js` + `moveboard.js` + `place.js` + `labels.js`. Por isso **tudo compartilha o mesmo escopo**: os módulos usam e redefinem funções do núcleo diretamente (`render`, `S`, `drag`, `toolBtn`…). Declarações de função são içadas (hoisting), então o núcleo pode chamar funções definidas nos módulos (ex.: `renderQN()`, `attachComments()`, `applyFilter()`). Variáveis `let/const` dos módulos só existem depois que o código chega nelas — use `var` se o núcleo precisar delas antes.
+`app.js` é uma IIFE. Perto do fim dele existe o marcador `/*@@PARITY@@*/`, logo antes de `seed e boot`. O `build.py` troca o marcador pelo conteúdo de `parity.js` + `parity2.js` + `desktop.js` + `linkpv.js` + `imageview.js` + `moveboard.js` + `place.js` + `labels.js` + `alias.js`. Por isso **tudo compartilha o mesmo escopo**: os módulos usam e redefinem funções do núcleo diretamente (`render`, `S`, `drag`, `toolBtn`…). Declarações de função são içadas (hoisting), então o núcleo pode chamar funções definidas nos módulos (ex.: `renderQN()`, `attachComments()`, `applyFilter()`). Variáveis `let/const` dos módulos só existem depois que o código chega nelas — use `var` se o núcleo precisar delas antes.
 
 Os ícones vêm de `lucide-static` (versão fixa 0.460.0). O dicionário `MAP` no `build.py` liga nome interno → arquivo SVG; `bi_*` são ícones de quadro, `br_*` marcas. Na página eles ficam em `window.__ICONS` / `ICONS`.
 
@@ -97,6 +98,8 @@ No app de desktop, o IndexedDB fica dentro do armazenamento do WebView, ligado �
 **Edição e redesenho (`place.js`):** o navegador não dispara `blur` quando o campo focado é removido da página. `render()` e `refreshEl()` chamam `flushEdit()` antes de reconstruir os nós, e `stopEdit()` chama `saveField()` antes de desligar o `contentEditable`. Sem isso, texto digitado se perde (foi o bug do título da coluna).
 
 **Regra de posição (`place.js`):** `addEl(e,{atCenter:true})` (clique na barra, More, upload) usa `nextSpot(e)`: âncora = último criado visível; candidato à direita, mesmo topo, `PLACE.GAP` 40 px; passa da área visível (`placeViewport()` desconta barra, cabeçalho e Unsorted aberto) → nova linha em `rowX`; pula quem estiver no caminho. `placeReveal(e)` move a tela se o cartão nasceu fora dela. Linhas continuam nascendo no centro.
+
+**Atalho de quadro (`alias.js`):** elemento `type:'alias'`, `content:{linkTo, orig:{title,color,icon,emoji}, title?, icon?, emoji?, cover?}` e `color` próprio opcional. Não tem filhos. `aliasView(e)` monta o que aparece (do atalho → do original → `orig`); o `elNode` desenha com o mesmo HTML do quadro (classes `board alias`, selo `.alb`). `boardEnter(e)` abre quadro ou atalho; ao abrir por atalho grava `S.via[idDoQuadro]=idDoAtalho` (só na sessão) e `crumbChain()` monta o caminho do topo por ali (se der laço, usa o caminho físico). `aliasDropId()` faz o atalho receber cartões no original. Link copiado: `space://board/<id>`; colar cria atalho (`aliasLinkBoard`).
 
 **Labels (`labels.js`):** a definição é um elemento `type:'labeldef'`, `parentId:null`, `section:'labeldef'`, `content:{name,color}`, id `lbl_…` (fica em `S.els`: entra no desfazer e no backup; nunca é desenhada nem vai para a lixeira). O cartão guarda `e.labels=[ids]`. `LBL.TYPES` diz quem pode ter. `elNode` chama `lblPills(n,e)`; `renderTools` chama `lblSelTools(t)` (label selecionada, `S.selLabel={id,el}`) e `lblCan(els)` (ferramenta Label). Os cliques das ferramentas `label`/`lbl*` são tratados em captura no `#tools`. `pointerdown` em captura numa `.lbl` de cartão já selecionado seleciona a label antes do cartão entrar em edição. `rawText` inclui os nomes das labels (busca e filtro do quadro).
 

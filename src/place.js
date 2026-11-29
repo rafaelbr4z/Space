@@ -10,14 +10,14 @@ function flushEdit(scope){ const f=document.activeElement; if(!f || f===document
   if(S.editing && (!scope || scope.dataset.id===S.editing)) S.editing=null; }
 
 /* Contagem da coluna, como no Milanote: "3 cards", "2 boards", "1 board, 4 cards" (vazia: nada). */
-function colCountText(col){ const kids=listKids(col.id); const b=kids.filter(k=>k.type==='board').length, c=kids.length-b; const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function colCountText(col){ const kids=listKids(col.id); const b=kids.filter(isBoardish).length, c=kids.length-b; const pl=(n,w)=>n+' '+w+(n===1?'':'s');
   return [b?pl(b,'board'):'', c?pl(c,'card'):''].filter(Boolean).join(', '); }
 
 /* Regra de posição do que é criado pelo clique na barra (pedido do Braz; o Milanote só cria arrastando):
    - o cartão novo nasce à direita do último criado que está na tela, alinhado pelo topo, com 40 px de espaço;
    - sem espaço à direita na tela, começa uma nova linha embaixo, alinhada com o começo da linha;
    - nunca nasce em cima de outro cartão; quadro vazio (ou nada na tela): canto superior esquerdo da área visível. */
-const PLACE = { GAP:40, PAD:40, H:{ board:140, column:180, note:80, link:90, tasks:110, swatch:200, image:240, file:90, doc:120, comment:90, map:240 } };
+const PLACE = { GAP:40, PAD:40, H:{ board:140, alias:140, column:180, note:80, link:90, tasks:110, swatch:200, image:240, file:90, doc:120, comment:90, map:240 } };
 function placeSize(e){ const w=e.w||typeWidth(e.type); const c=e.content||{}; if(e.type==='image' && c.w && c.h) return { w, h:Math.round(w*c.h/c.w) }; return { w, h:PLACE.H[e.type]||120 }; }
 function placeViewport(){ const r=stage.getBoundingClientRect(); const tl=toWorld(r.left, r.top), br=toWorld(r.right, r.bottom); const z=(view().z*S.ui)||1;
   // desconta a barra lateral e o cabeçalho (ficam por cima do quadro) e a gaveta do Unsorted quando aberta

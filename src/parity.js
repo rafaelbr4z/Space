@@ -3,7 +3,7 @@
 /* ---------- utilidades ---------- */
 const BG_TYPES = new Set(['note','tasks','link','file','doc','table','comment']);     // aceitam Background + Top strip
 const CAPTION_TYPES = new Set(['image','link','file','swatch','doc','table']);
-const RENAME_SEL = {board:'.bt', column:'.ct', doc:'.dt', file:'.fn', link:'.lt', table:'.tbt'};
+const RENAME_SEL = {board:'.bt', alias:'.bt', column:'.ct', doc:'.dt', file:'.fn', link:'.lt', table:'.tbt'};
 const isImgFull = e => e && e.type==='image' && (e.content.blobId || e.content.url);
 const selEls = () => [...S.sel].map(id=>S.els[id]).filter(Boolean);
 const ez = () => view().z * S.ui;
@@ -26,9 +26,10 @@ function elMenuSections(fromToolbar){
   const it=(a,label,kbd,o={})=>({a,label,kbd,...o});
   const secs=[];
   if(!fromToolbar){
-    secs.push([ one&&one.type==='column'&&S.clip ? it('paste','Paste','⌘V') : null, it('cut','Cut','⌘X'), it('copy','Copy','⌘C'), canPasteStyles()?it('pstyle','Paste Styles','⌘⌥V'):null, it('dup','Duplicate','⌘D'), els.some(mtbMovable)?{raw:mtbMenuItem()}:null, it('del','Move to Trash','⌫') ]);
+    secs.push([ one&&one.type==='column'&&S.clip ? it('paste','Paste','⌘V') : null, it('cut','Cut','⌘X'), it('copy','Copy','⌘C'), canPasteStyles()?it('pstyle','Paste Styles','⌘⌥V'):null, it('dup', els.filter(isAlias).length===1?'Duplicate This Shortcut':'Duplicate','⌘D'), els.filter(isAlias).length===1?it('dupboard','Duplicate the Board It Links To'):null, els.some(mtbMovable)?{raw:mtbMenuItem()}:null, it('del','Move to Trash','⌫') ]);
     secs.push([ one&&RENAME_SEL[one.type] ? it('rename','Rename','↩') : null ]);
   }
+  secs.push([ isAlias(one) ? it('findorig','Find Original Board') : null, one&&one.type==='board' ? it('mkalias','Create a Shortcut to This Board') : null, isBoardish(one) ? it('copyboard','Copy a Link to This Board') : null ]);
   secs.push([
     all(e=>e.type==='file'||isImgFull(e)) ? it('download', one&&one.type==='image'?'Download Original Image':all(e=>e.type==='image')?'Download Original Images':'Download') : null,
     one&&one.type==='file' ? it('openfile','Open File') : null,
@@ -54,6 +55,7 @@ function runElAction(a){ const els=selEls(); const one=els.length===1?els[0]:nul
     case 'paste': return pasteIntoColumn(one.id);
     case 'cut': return cutSel(); case 'copy': return copySel(); case 'pstyle': return pasteStyles(); case 'dup': return duplicate(); case 'del': return delSel();
     case 'rename': return startEdit(one.id, RENAME_SEL[one.type]);
+    case 'findorig': return aliasFindOriginal(one); case 'mkalias': return aliasCreateFor(one); case 'copyboard': return aliasCopyLink(one); case 'dupboard': return duplicateLinked();
     case 'download': return els.forEach(downloadOriginal);
     case 'openfile': return openFileModal(one);
     case 'replace': pickFor=one?one.id:els[0].id; return $('#filepick').click();
@@ -128,8 +130,8 @@ function toggleNaturalWidth(e){ if(e.locked) return; let natural=CARD_W; if(e.ty
 /* ---------- 4. atalhos (keyboardShortcuts.js) ---------- */
 function setUi(step){ const sizes=[0.8,0.9,1]; let i=sizes.indexOf(S.ui); if(i<0) i=2; i=clamp(i+step,0,2); S.ui=sizes[i]; try{ localStorage.setItem('space-ui',S.ui); }catch{} applyView(); toast(['Small','Medium','Large'][i]+' interface'); }
 function newOfSelectedType(){ const e=selEls()[0]; if(!e||e.section!=='canvas') return; const n=nodesFor(e.id)[0]; commit(); const ne=mk(['board','line','drawing','image','file','swatch','sketch'].includes(e.type)?'note':e.type); ne.x=e.x; ne.y=snap(e.y+(n?.offsetHeight||100)+GRID*2); if(e.w) ne.w=e.w; ne.color=e.color; if(BG_TYPES.has(ne.type)) ne.bg=e.bg; addEl(ne); if(ne.type==='tasks'){ const t=mk('task',{parentId:ne.id,section:'list',index:0}); S.els[t.id]=t; } S.sel=new Set([ne.id]); render(); save(); startEdit(ne.id, {note:'.body',column:'.ct',tasks:'.tt',link:'.lt',comment:'.cmt',doc:'.dt'}[ne.type]); }
-function navDown(){ const one=selEls()[0]; if(one&&one.type==='board'&&S.sel.size===1) return openBoard(one.id); const f=S.fwd[S.cur]; if(f&&alive(S.els[f])) openBoard(f); }
-function navUp(){ const b=S.els[S.cur]; if(b?.parentId&&S.els[b.parentId]){ S.fwd[b.parentId]=b.id; openBoard(boardOf(b.parentId)?.id||b.parentId); } }
+function navDown(){ const one=selEls()[0]; if(isBoardish(one)&&S.sel.size===1) return boardEnter(one); const f=S.fwd[S.cur]; if(f&&alive(S.els[f])) openBoard(f); }
+function navUp(){ const up=crumbUpId(S.cur); if(up){ S.fwd[up]=S.cur; openBoard(up); } }
 document.addEventListener('keydown', ev=>{ const mod=ev.metaKey||ev.ctrlKey; const typing=ev.target.isContentEditable||['INPUT','TEXTAREA'].includes(ev.target.tagName); if(typing||$('#modal').classList.contains('open')) return;
   if(ev.altKey && !mod){ const al={KeyW:'top',KeyA:'left',KeyS:'bottom',KeyD:'right',KeyH:'hcenter',KeyV:'vcenter'}[ev.code]; if(al){ ev.preventDefault(); ev.stopImmediatePropagation(); alignSel(al); return; }
     if(ev.code==='Backquote'){ ev.preventDefault(); ev.stopImmediatePropagation(); const ids=selEls().filter(e=>!isLine(e)).map(e=>e.id); if(ids.length) toInbox(ids); return; }
@@ -154,6 +156,7 @@ function parseTaskClip(txt){ const lines=txt.replace(/\r/g,'').split('\n').map(l
 document.addEventListener('paste', async ev=>{ if(ev.target.isContentEditable || ['INPUT','TEXTAREA'].includes(ev.target.tagName)) return; ev.preventDefault(); ev.stopImmediatePropagation();
   const cd=ev.clipboardData; const txt=(cd.getData('text/plain')||''); const html=cd.getData('text/html')||''; const files=[...cd.files];
   if(txt.trim()==='space:clip'){ pasteClip(); return; }
+  const lb=aliasLinkBoard(txt); if(lb!==undefined){ if(!lb){ toast('Board not found'); return; } commit(); const e=aliasMake(lb); putInboxTop(e); S.sel=new Set([e.id]); render(); save(); toast('Shortcut pasted into Unsorted'); return; }
   const tbl=parseTableClip(html,txt); if(tbl){ commit(); const e=mk('table',{content:{rows:tbl,title:'',showTitle:false}}); putInboxTop(e); S.sel=new Set([e.id]); render(); save(); toast('Table pasted into Unsorted'); return; }
   if(files.length){ commit(); const cap=/^https?:\/\/\S+$/i.test(txt.trim())?txt.trim():''; for(const f of files.reverse()){ const e=await addAnyFile(f,{section:'inbox'}); e.index=-1; renumber(S.cur,'inbox'); if(cap&&e.type==='image') e.content.caption=cap; } S.inboxOpen=true; render(); save(); toast('Pasted into Unsorted'); return; }
   const capT=selEls().filter(e=>CAPTION_TYPES.has(e.type)&&!e.content.showCaption); if((txt.trim()||html)&&capT.length){ commit(); capT.forEach(e=>{ e.content.caption=txt.trim(); e.content.showCaption=true; touch(e.id); }); render(); save(); return; }

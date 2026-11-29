@@ -33,7 +33,7 @@ function attachDropTarget(ev,under){
 }
 
 /* ---- 3. busca (Milanote BoardSearchPanel: quadros + inner hits, recentes, datas, filtro do quadro atual) ---- */
-const TYPE_IC={note:'sticky',image:'image',link:'link',column:'column',tasks:'tasks',task:'tasks',board:'board',swatch:'swatch',file:'file',line:'line',comment:'comment',table:'table',sketch:'sketch',doc:'doc',map:'map',drawing:'draw'};
+const TYPE_IC={note:'sticky',image:'image',link:'link',column:'column',tasks:'tasks',task:'tasks',board:'board',alias:'shortcut',swatch:'swatch',file:'file',line:'line',comment:'comment',table:'table',sketch:'sketch',doc:'doc',map:'map',drawing:'draw'};
 function hostBoardId(e){ let p=e, g=0; while(p && g++<500){ if(p.section==='canvas'||p.section==='inbox') return p.parentId; p=S.els[p.parentId]; } return null; }
 // nunca roda para sempre: para se o caminho de pais der a volta (dado corrompido)
 function boardChain(id){ const out=[], seen=new Set(); let b=S.els[id]; while(b && !seen.has(b.id)){ seen.add(b.id); out.unshift(b); b=S.els[b.parentId]; } return out; }
@@ -50,10 +50,10 @@ function repairParentLoops(){ let fixed=0; const safe=new Set();
   if(fixed){ renumber(S.root,'inbox'); console.warn('Space: repaired', fixed, 'parent loop(s); items are in Home > Unsorted'); }
   return fixed; }
 function humanTime(sec){ if(sec<60) return 'Just now'; const m=Math.floor(sec/60); if(m<60) return m===1?'1 minute ago':m+' minutes ago'; const h=Math.floor(m/60); if(h<24) return h===1?'1 hour ago':h+' hours ago'; const d=Math.floor(h/24); if(d<2) return 'Yesterday'; if(d<7) return d+' days ago'; const w=Math.floor(d/7); if(d<30) return w===1?'1 week ago':w+' weeks ago'; const mo=Math.floor(d/30); if(d<365) return mo===1?'1 month ago':mo+' months ago'; const y=Math.floor(d/365); return y===1?'1 year ago':y+' years ago'; }
-function boardCounts(id){ const kids=Object.values(S.els).filter(k=>k.parentId===id&&!k.trashed&&(k.section==='canvas'||k.section==='inbox')&&k.type!=='line'); const g={}; kids.forEach(k=>{ const t=k.type==='image'?'image':k.type==='link'?'link':k.type==='board'?'board':k.type==='file'?'file':k.type==='column'?'column':'card'; g[t]=(g[t]||0)+1; }); const names={card:['card','cards'],image:['image','images'],link:['link','links'],board:['board','boards'],file:['file','files'],column:['column','columns']}; const parts=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+names[t][n===1?0:1]); return parts.length?parts.join(', '):'0 cards'; }
+function boardCounts(id){ const kids=Object.values(S.els).filter(k=>k.parentId===id&&!k.trashed&&(k.section==='canvas'||k.section==='inbox')&&k.type!=='line'); const g={}; kids.forEach(k=>{ const t=k.type==='image'?'image':k.type==='link'?'link':isBoardish(k)?'board':k.type==='file'?'file':k.type==='column'?'column':'card'; g[t]=(g[t]||0)+1; }); const names={card:['card','cards'],image:['image','images'],link:['link','links'],board:['board','boards'],file:['file','files'],column:['column','columns']}; const parts=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+names[t][n===1?0:1]); return parts.length?parts.join(', '):'0 cards'; }
 function boardIconHtml(b){ const c=b.content; const bi=c.icon&&ICONS['bi_'+c.icon]; return `<span class="sb-ico${bi?' gl':''}" style="${b.color?`--bc:${b.color}`:''}">${bi?bi:c.emoji?esc(c.emoji):esc((c.title||'?').trim()[0]||'?')}</span>`; }
 function hl(text,q){ const t=String(text||''); if(!q) return esc(t); const i=t.toLowerCase().indexOf(q); if(i<0) return esc(t); const from=Math.max(0,i-40); return (from?'…':'')+esc(t.slice(from,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length, i+q.length+120)); }
-function rawText(e){ const c=e.content||{}; return [c.html?.replace(/<[^>]+>/g,' '), c.title, c.caption, c.text, c.name, c.label, c.url, c.hex, c.query, c.preview?.title, c.rows?.flat().join(' '), ...(e.labels||[]).map(id=>S.els[id]?.content?.name)].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(); }
+function rawText(e){ const c=isAlias(e)?{title:aliasView(e).content.title}:(e.content||{}); return [c.html?.replace(/<[^>]+>/g,' '), c.title, c.caption, c.text, c.name, c.label, c.url, c.hex, c.query, c.preview?.title, c.rows?.flat().join(' '), ...(e.labels||[]).map(id=>S.els[id]?.content?.name)].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(); }
 let searchSort='viewed';
 function searchData(q){
   const boards=Object.values(S.els).filter(e=>e.type==='board'&&alive(e)&&(e.id===S.root||boardChain(e.id).every(alive)));
@@ -139,7 +139,7 @@ function openPresentPop(){
   p.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>presSet(i.dataset.k,i.checked));
 }
 document.addEventListener('pointerdown', ev=>{ const pp=document.querySelector('.pop.ppop'); if(pp && !pp.contains(ev.target) && !ev.target.closest('#present')) pp.remove(); }, true);
-function canFocusEl(e){ if(!e) return false; if(['line','task','drawing','board'].includes(e.type)) return false; if(e.content?.icon && e.type!=='note') return false; if(e.type==='comment' && (e.content.collapsed||e.section==='attached')) return false; return true; }
+function canFocusEl(e){ if(!e) return false; if(['line','task','drawing','board','alias'].includes(e.type)) return false; if(e.content?.icon && e.type!=='note') return false; if(e.type==='comment' && (e.content.collapsed||e.section==='attached')) return false; return true; }
 let focusEl=null, presPan=null;
 function openFocus(id){
   const e=S.els[id]; const src=nodesFor(id)[0]; if(!e||!src) return; closeFocus(true);
@@ -160,12 +160,12 @@ stage.addEventListener('pointerdown', ev=>{
   if(!S.present || ev.button!==0) return;
   if(ev.target.closest('a.go, .play, video, audio, iframe, .mp, .cc')) return;
   const n=ev.target.closest('.el'); const e=n&&S.els[n.dataset.id];
-  if(e && e.type==='board' && presGet('disableEditing')){ ev.stopImmediatePropagation(); ev.preventDefault(); presPan={x:ev.clientX,y:ev.clientY,vx:view().x,vy:view().y,moved:false,board:e.id}; return; }
+  if(isBoardish(e) && presGet('disableEditing')){ ev.stopImmediatePropagation(); ev.preventDefault(); presPan={x:ev.clientX,y:ev.clientY,vx:view().x,vy:view().y,moved:false,board:e.id}; return; }
   if(e && presGet('focus') && canFocusEl(e)){ ev.stopImmediatePropagation(); ev.preventDefault(); presPan={x:ev.clientX,y:ev.clientY,vx:view().x,vy:view().y,moved:false,focus:e.id}; return; }
   if(presGet('disableEditing')){ ev.stopImmediatePropagation(); ev.preventDefault(); presPan={x:ev.clientX,y:ev.clientY,vx:view().x,vy:view().y,moved:false}; }
 }, true);
 window.addEventListener('pointermove', ev=>{ if(!presPan) return; const dx=ev.clientX-presPan.x, dy=ev.clientY-presPan.y; if(!presPan.moved && Math.hypot(dx,dy)<5) return; presPan.moved=true; const v=view(); v.x=presPan.vx+dx; v.y=presPan.vy+dy; applyView(); });
-window.addEventListener('pointerup', ev=>{ const pp=presPan; if(!pp) return; presPan=null; if(pp.moved){ save(); return; } if(pp.board){ openBoard(pp.board); setTimeout(fitAll,30); return; } if(pp.focus) openFocus(pp.focus); });
+window.addEventListener('pointerup', ev=>{ const pp=presPan; if(!pp) return; presPan=null; if(pp.moved){ save(); return; } if(pp.board){ if(boardEnter(S.els[pp.board])) setTimeout(fitAll,30); return; } if(pp.focus) openFocus(pp.focus); });
 stage.addEventListener('dblclick', ev=>{ if(S.present && presGet('disableEditing')){ ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 document.addEventListener('keydown', ev=>{
   if(focusEl && ev.key==='Escape'){ ev.preventDefault(); ev.stopPropagation(); closeFocus(); return; }
@@ -199,6 +199,7 @@ function linearBlocks(bid, depth, withSub, seen=new Set()){
     case 'swatch': out.push(PB('Color: '+c.hex)); break;
     case 'tasks': if(!c.hideTitle) out.push({t:'p',runs:[{t:c.title||'To-do',b:1}]}); listKids(e.id).forEach(t=>out.push({t:'p',style:'li',mark:t.content.done?'☑ ':'☐ ',runs:[{t:t.content.text||''}]})); break;
     case 'column': out.push({t:'h',lvl:Math.min(d+1,3),runs:[{t:c.title||'Column'}]}); listKids(e.id).forEach(k=>el(k,d+1)); break;
+    case 'alias': { const at=aliasView(e).content.title||'Untitled'; out.push(PB('Board: '+at,{runs:[{t:'Board: ',b:1},{t:at}]})); break; }
     case 'board': if(withSub) out.push(...linearBlocks(e.id, d+1, true, seen)); else out.push(PB('Board: '+(c.title||'Untitled'),{runs:[{t:'Board: ',b:1},{t:c.title||'Untitled'}]})); break;
     case 'comment': out.push({t:'p',style:'quote',runs:[{t:'Comment: ',b:1},{t:c.text||''}]}); break;
     case 'doc': out.push({t:'h',lvl:Math.min(d+1,3),runs:[{t:c.title||'Document'}]}); out.push(...htmlBlocks(c.html)); break;

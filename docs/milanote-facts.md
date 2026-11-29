@@ -40,3 +40,14 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 - Arquivos: PDF e texto abrem em visualizador nativo (iframe); mídia no player; demais em vista de detalhe com download.
 - Quick Notes: quadro-raiz especial, lista em popup no header, contador.
 - Unsorted vazio: "A place to put things while you decide where they should go". Lixeira guarda 7 dias.
+
+## Atalho de quadro — ALIAS (3.46, lido em 28/11/2026)
+- Elemento `ALIAS` com `content.linkTo` (id do quadro), `linkAlias:true` (mostra a seta), e `originalTitle/Color/Icon/Image` guardados na criação. Nome de exibição = o de quadro (conta como "board" em colunas).
+- O que aparece: original guardado ← conteúdo do quadro ← o que o atalho tem de próprio (título, cor, ícone, imagem). Renomear o atalho grava no atalho. Trava de posição é só do atalho.
+- Criar (`createAliasToElement`): só para quadro; no canvas nasce em x+6, y+5 unidades da grade do original; no Unsorted, logo abaixo; fica selecionado.
+- Menu: "Create a Shortcut to This Board" (um quadro, não atalho), "Copy a Link to This Board", "Find Original Board" (um atalho), "Duplicate This Shortcut" ⌘D e "Duplicate the Board It Links To" (seleção com exatamente um atalho; a cópia vira quadro com a cara do atalho).
+- Abrir o atalho navega para o quadro ligado guardando `preferredAliasId`; o breadcrumb entra pelo quadro do atalho. Caminho preferido que revisita um quadro é descartado. Soltar cartões no atalho usa o id físico (vão para o original).
+- Find Original: abre o quadro que contém o original com ele destacado; sem acesso, original na raiz ou na lixeira → aviso "Unable to find the board containing the original".
+- Tooltip do selo: "Shortcut". Ferramentas: Color, Icon, Rename (sem Label).
+- Não confirmado: posição e desenho exatos do selo (o CSS não vem nos source maps). No Space ele fica no canto inferior esquerdo do ícone.
+
