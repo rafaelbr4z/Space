@@ -16,15 +16,15 @@ function openWelcome(edit){ const p=prof()||{}; let photo=p.photo||null, touched
   nm.oninput=()=>{ if(!touched) sp.value=nm.value.trim()?nm.value.trim()+(/s$/i.test(nm.value.trim())?"' Space":"'s Space"):''; if(!photo) $('#welav').innerHTML=profAv({name:nm.value},'big'); };
   sp.oninput=()=>{ touched=!!sp.value; };
   $('#welfile').onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return; const d=await profPhoto(f); if(d){ photo=d; $('#welav').innerHTML=profAv({photo},'big'); $('.welph em').textContent='Change photo'; } };
-  const done=(skip)=>{ if(skip&&edit){ closeModal(); return; } S.meta.profile=skip?{name:'',space:'',photo:null,since:Date.now(),skipped:true}:{name:nm.value.trim(),space:sp.value.trim(),photo,since:p.since||Date.now()}; save(); closeModal(); profPaint(); if(!skip&&!edit) toast(S.meta.profile.name?'Welcome, '+S.meta.profile.name:'Welcome'); };
+  const done=(skip)=>{ if(skip&&edit){ closeModal(); return; } S.meta.profile=skip?{name:'',space:'',photo:null,since:Date.now(),skipped:true}:{name:nm.value.trim(),space:sp.value.trim(),photo,since:p.since||Date.now()}; save(); closeModal(); profPaint(); if(!skip&&!edit) toast(S.meta.profile.name?'Welcome, '+S.meta.profile.name:'Welcome'); if(!edit) setTimeout(()=>openCaptureSetup(true),250); };
   $('#welskip').onclick=()=>done(true); $('#welgo').onclick=()=>done(false); [nm,sp].forEach(i=>i.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.key==='Enter'){ ev.preventDefault(); done(false); } })); }
 function openProfile(){ const p=prof()||{}, s=profStats(); const cell=(v,l)=>`<div class="pst"><b>${v}</b><span>${l}</span></div>`; const since=isFinite(s.since)?new Date(s.since).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
   const el=openPop($('#hdr .brand'), `<div class="prh">${profAv(p,'big')}<div><b>${esc(p.name||'You')}</b><small>${esc(p.space||'Goat Space')}</small></div></div>
   <div class="prg">${cell(s.boards,'Boards')}${cell(s.images,'Images')}${cell(s.videos,'Videos')}${cell(s.links,'Links')}${cell(s.notes,'Notes')}${cell(s.files,'Files')}</div>
   <div class="prl"><span>To-dos done</span><b>${s.done} of ${s.todo}</b></div><div class="prl"><span>In the Trash, restorable</span><b>${s.trash}</b></div>${since?`<div class="prl"><span>Oldest card</span><b>${since}</b></div>`:''}
-  <div class="prb"><button data-pa="edit">Edit profile</button><button data-pa="trash">Open Trash</button><button data-pa="versions">Versions</button></div>`, 'profpop');
+  <div class="prb"><button data-pa="edit">Edit profile</button><button data-pa="trash">Open Trash</button><button data-pa="versions">Versions</button><button data-pa="ext">Browser extension</button></div>`, 'profpop');
   const r=$('#hdr .brand').getBoundingClientRect(); el.style.left=Math.max(12,r.left)+'px'; el.style.top=(r.bottom+10)+'px';
-  el.onclick=ev=>{ const b=ev.target.closest('[data-pa]'); if(!b) return; closePop(); if(b.dataset.pa==='edit') openWelcome(true); else if(b.dataset.pa==='trash') openTrash(); else openVersions(); }; }
+  el.onclick=ev=>{ const b=ev.target.closest('[data-pa]'); if(!b) return; closePop(); if(b.dataset.pa==='edit') openWelcome(true); else if(b.dataset.pa==='trash') openTrash(); else if(b.dataset.pa==='ext') openCaptureSetup(false); else openVersions(); }; }
 { const b=$('#hdr .brand'); if(b){ b.addEventListener('pointerdown',ev=>ev.stopPropagation()); b.addEventListener('click',ev=>{ ev.stopPropagation(); if(document.querySelector('.pop.profpop')) closePop(); else openProfile(); }); } }
 /* a tela de boas-vindas aparece uma vez; em teste automatizado (navigator.webdriver) só quando chamada */
 setTimeout(()=>{ profPaint(); if(!prof() && !navigator.webdriver && !S.present) openWelcome(false); }, 900);

@@ -31,10 +31,12 @@ src/
   backup.js       Versões automáticas no IndexedDB (snap:d / snap:r / snap:p) e a tela Versions
   profile.js      Boas-vindas (S.meta.profile) e perfil com números
   mapcard.js      Cartão de local: geocodificação (Nominatim) guardada em content.geo + mapa em ladrilhos
+  capture.js      Receber do navegador: itens da extensão caem no Unsorted do Home; pergunta de conectar; janela "Save from your browser"
 build.py          junta tudo num HTML só, embute os ícones Lucide e gera as três saídas
 vendor/           package.json com lucide-static (ícones) + vendor/libs (html2canvas, jsPDF, JSZip)
 assets/icon.svg   ícone do app (fonte); `npx tauri icon assets/icon.png -o src-tauri/icons` gera os demais
-src-tauri/        casca de desktop (Rust): Cargo.toml, tauri.conf.json, capabilities/, src/lib.rs
+src-tauri/        casca de desktop (Rust): Cargo.toml, tauri.conf.json, capabilities/, src/lib.rs, src/bridge.rs (ponte com a extensão), src/extension.rs (extensão embutida)
+extension/        extensão do Chrome (MV3): manifest.json, background.js, popup.html, popup.js, icons/
 test/             testes Playwright (round2.mjs, parity.mjs, tour.mjs, new.mjs, stress2.mjs)
 docs/             design system, fatos do Milanote (REA), relatório de comparação
 .github/workflows build.yml: gera .dmg (Mac) e .exe (Windows)
@@ -126,3 +128,13 @@ Playwright, importado do caminho global (`/home/claude/.npm-global/lib/node_modu
 - `test/updater.mjs` (10) — atualização com `window.__TAURI__` simulado. `test/round2.mjs` (96) — itens da v0.7. `test/parity.mjs` (46) — v0.6. `tour.mjs` — passeio geral. `new.mjs` — ferramentas e seed. `stress2.mjs` — linhas e arrastos (1 falso negativo conhecido).
 - `window.__space` expõe `S, render, save, mk, addEl, commit, view, applyView, canvasKids, listKids, inboxKids, openBoard, navBack, navFwd` para montar cenários.
 - Pegadinhas: pointer capture redireciona o `click`; no Linux use Control no lugar de ⌘; elementos cortados por `overflow` ainda contam como visíveis; CDNs ficam bloqueados no sandbox — os testes de export usam `p.route` para servir `vendor/libs`.
+
+## Extensão do Chrome (Save to Goat Space)
+Caminho de um item: clique direito no Chrome → `extension/background.js` monta o item (`{kind:'image'|'video'|'link'|'text'|'page', url, pageUrl, title, text}`) → `POST http://127.0.0.1:47471/capture` com `{items:[…]}` → `src-tauri/src/bridge.rs` confere a origem e emite o evento Tauri `capture` `{origin, body}` → `src/capture.js` (`captureReceive`) cria os cartões no Unsorted do Home.
+
+- **Quem pode mandar:** a ponte escuta só em 127.0.0.1 e só aceita origem `chrome-extension://<32 letras a-p>`. Site nenhum consegue forjar esse cabeçalho. Além disso, o app pergunta *Connect the browser extension?* na primeira vez de cada extensão e guarda as aceitas em `S.meta.capture.allowed`.
+- **App fechado ou abrindo:** a ponte só abre a porta depois que a página avisa `capture-ready`. Antes disso a extensão não consegue conectar, guarda o item em `chrome.storage.local` (fila de até 200, número no ícone) e tenta de novo a cada minuto, ao abrir o popup e no próximo item salvo.
+- **Imagens:** endereço `http(s)` vira cartão de imagem e o app baixa (`lpvLocalizeImage`); `data:` (miniatura do Google Imagens) até 1,4 MB vem inteira e vira blob; `blob:` não dá para ler, então salva a página.
+- **Pasta da extensão:** os arquivos de `extension/` são embutidos no executável (`extension.rs`, `include_bytes!`) e gravados a cada abertura em `<dados do app>/Goat Space Extension` (Mac: `~/Library/Application Support/com.rafaelbraz.space/`). O Chrome carrega dali; o caminho fixo mantém o mesmo id da extensão e ela recebe os arquivos novos quando o app atualiza.
+- **Sem comando Tauri novo:** só eventos (`capture`, `capture-ready`) e plugins que já existiam (`path`, `opener.revealItemInDir`).
+- **Testes:** `cargo test` (9: regras da ponte + extensão embutida), `test/capture.mjs` (lado do app), `test/extension.mjs` (extensão de verdade + ponte de verdade + app). O que só dá para conferir no app instalado no Mac/Windows: o botão *Show the folder* abrir o Finder/Explorer.

@@ -1258,3 +1258,19 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 /* ---- marca Goat Space (29/11): mosaico de quatro cartões, um vermelho ---- */
 #hdr .brand .bmark{width:18px;height:18px;flex:none;display:block;color:var(--text)}
 .wel .welmark{width:44px;height:44px;justify-self:center}
+
+/* ---- extensão do navegador: passo de configuração ---- */
+#modal .box.capbox{width:min(520px,94vw)}
+.capset{display:grid;gap:14px}.capset h2{margin:0}.capset p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.5}
+.capsteps{margin:0;padding:0;list-style:none;counter-reset:cs;display:grid;gap:8px}
+.capsteps li{counter-increment:cs;position:relative;padding:10px 12px 10px 44px;border-radius:12px;background:var(--control);font-size:13px;line-height:1.5;color:var(--text-2)}
+.capsteps li::before{content:counter(cs);position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--text);font-weight:600;font-size:12px;display:grid;place-items:center}
+.capsteps li b{color:var(--text);font-weight:600}.capsteps code{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--surface);color:var(--text)}
+.capsteps li{display:flex;align-items:center;gap:12px}.capsteps li>span{flex:1;min-width:0}
+.capsteps .btn.sm{flex:none;height:28px;padding:0 12px;font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--glass-line)}
+.capst{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)}
+.capst i{width:9px;height:9px;border-radius:50%;background:var(--text-3)}.capst.on i{background:#34c759}.capst.on{color:var(--text)}
+.capset .row{justify-content:flex-end}.capset .btn.pri,#capyes{background:var(--action);color:var(--on-action)}
+.profpop .prb button{flex:1 1 40%}
+
+.capset .capnote{font-size:12px;color:var(--text-3);margin:0}

@@ -59,3 +59,13 @@ O build no GitHub (`.github/workflows/build.yml`) roda a cada push na `main`, ge
 - [docs/rea-report.html](docs/rea-report.html) — relatório de comparação Space × Milanote.
 
 Projeto privado, de uso pessoal.
+
+## Extensão do Chrome
+A pasta `extension/` é a extensão **Goat Space** (clique direito > *Save to Goat Space*; tudo cai no Unsorted). Ela vem dentro do app: ao abrir, o app grava a pasta **Goat Space Extension** nos dados dele e a janela *Save from your browser* (depois das boas-vindas, ou no perfil > *Browser extension*) mostra os 4 passos:
+
+1. No Chrome, abrir `chrome://extensions`.
+2. Ligar o **Developer mode** (canto de cima, à direita).
+3. No app, clicar em **Show the folder** e arrastar a pasta *Goat Space Extension* para essa página do Chrome.
+4. Voltar ao app e clicar em **Connect**.
+
+Para testar direto do repositório, sem o app instalado: em `chrome://extensions`, *Load unpacked* e escolher a pasta `extension/`. A extensão só entrega com o app de desktop aberto; com ele fechado, guarda os itens e entrega depois. Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md).

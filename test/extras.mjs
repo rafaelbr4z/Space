@@ -24,7 +24,9 @@ await p.fill('#welspace', 'Goat Space'); await p.fill('#welname', 'Rafael Braz')
 ok('a typed Space name is not overwritten', await ev(() => document.querySelector('#welspace').value === 'Goat Space'));
 await p.setInputFiles('#welfile', { name: 'me.png', mimeType: 'image/png', buffer: PNG }); await p.waitForTimeout(400);
 ok('photo is accepted and previewed', await ev(() => /url\(/.test(document.querySelector('#welav .pav').getAttribute('style') || '')));
-await p.click('#welgo'); await p.waitForTimeout(300);
+await p.click('#welgo'); await p.waitForTimeout(600);
+ok('Start leads to the browser extension step', await ev(() => document.querySelector('#modal').classList.contains('open') && /Save from your browser/.test(document.querySelector('.capset h2')?.textContent || '')));
+await p.click('#capdone'); await p.waitForTimeout(150);
 const pr = await ev(() => { const m = window.__space.S.meta.profile; return { name: m.name, space: m.space, photo: (m.photo || '').slice(0, 22), brand: document.querySelector('#hdr .brand span').textContent, open: document.querySelector('#modal').classList.contains('open') }; });
 ok('Start saves the profile and closes', pr.name === 'Rafael Braz' && pr.space === 'Goat Space' && pr.photo.startsWith('data:image/jpeg') && !pr.open, JSON.stringify(pr));
 ok('top-left shows the Space name', pr.brand === 'Goat Space');

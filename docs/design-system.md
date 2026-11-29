@@ -38,6 +38,14 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 - **Versões** (`.snapl`): lista simples, linha com hover `control`; o botão Restore pede um segundo clique e vira `action`.
 - **Cartão de local**: mapa em imagem de 176px, pino `#ff3b30` com sombra, crédito pequeno no canto, nome em 600 e endereço em `text-2` 12px. No escuro o mapa recebe filtro de inversão; sem mapa, fundo `control` com pontilhado.
 
+## Extensão do navegador (29/11)
+- **Janela "Save from your browser"** (`.box.capbox`, 520px): título, um parágrafo, 4 passos numerados e o estado da conexão. Cada passo é um bloco `control` de raio 12 com o número num círculo de 22px (`surface`); o botão do passo fica à direita, pílula de 28px em `surface` com contorno fino. Estado: ponto de 9px (`text-3` esperando, `#34c759` conectado) + texto. Rodapé à direita: *Do this later* e *Done* (`action`) na primeira vez; só *Close* quando aberta pelo perfil.
+- **Pergunta de conectar**: modal padrão, título *Connect the browser extension?*, *Not now* e *Connect* (`action`).
+- **Popup da extensão** (300px): marca de 22px + nome em 15/600; bloco de estado em cinza claro (raio 10) com ponto verde `#1f9d55` ou vermelho da marca `#ff4a2b`; botão *Save this page* em tinta, 36px, raio 10; dica em 12px. Claro e escuro seguem o sistema.
+- **Aviso na página**: pílula de tinta `#0a0a0a` no canto de baixo à direita, raio 12, 13/500, some sozinha em 2,2s; com o app fechado ganha uma barra `#ff4a2b` à esquerda e fica 4,2s.
+- **Ícone da extensão**: o ícone de app escuro (`GoatSpace-icone-escuro.svg`) em 16, 32, 48 e 128. O número de itens esperando aparece em `#ff4a2b`.
+- Textos sempre dizem onde o item foi parar (*Unsorted*) e o que fazer a seguir; nada de termos técnicos.
+
 ## Marca: Goat Space (decidida em 29/11)
 - Nome: **Goat Space**, da família Goat (Goat Meet, Goat Finance). Ideia: um lugar seu onde as coisas soltas se juntam.
 - Ícone: mosaico de quatro cartões num quadro de 120, duas colunas (46 e 34), respiro de 6 entre todas as peças, canto de 24% do lado menor. Três cartões na cor da tinta e um vermelho no alto à direita. No ícone de app o desenho ocupa 78% do quadrado (raio 27).
