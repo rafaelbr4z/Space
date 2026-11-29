@@ -1,6 +1,7 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- O repositório no GitHub passou a se chamar **goat-space** (antes, Space). O app passa a procurar atualizações no endereço novo; o antigo continua redirecionando.
 
 ## v0.9.9 — 2026-11-29
 Primeira rodada de testes do Braz no app instalado.

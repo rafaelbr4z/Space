@@ -8,7 +8,7 @@ Quadros visuais pessoais, no estilo do Milanote: notas, links, imagens, arquivos
 
 ## Instalar (Mac)
 
-1. Baixe o `Goat.Space_x.y.z_aarch64.dmg` em **github.com/rafaelbr4z/Space/releases**.
+1. Baixe o `Goat.Space_x.y.z_aarch64.dmg` em **github.com/rafaelbr4z/goat-space/releases**.
 2. Abra o `.dmg` e arraste o **Goat Space** para **Aplicativos**.
 3. O app ainda não é assinado pela Apple. Na primeira vez, se o macOS disser que o app "está danificado" ou "não pode ser aberto", rode no Terminal:
    ```
