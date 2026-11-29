@@ -80,9 +80,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <section class="band"><div class="wrap hero">
   <div>
-    <h1>O Goat Space já faz 44 de 50 recursos do Milanote igual. Faltam 2, e 4 estão pela metade.</h1>
-    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 29/11, 17h: o to-do ficou completo (label por tarefa, lembrete da data e data nos exports). Antes, às 16h: entrou a extensão do Chrome (o Web Clipper do Milanote), feita e testada aqui com o app rodando; fica como parcial até você instalar no seu Chrome. A paridade está quase fechada. Sons de interface, busca de imagens, editar imagem e remover fundo ficaram de fora por decisão sua. A partir daqui entram também coisas que o Milanote não tem (enquadrar com F e D, barra flutuante de organizar).</p>
-    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 673 testes automáticos passando, mais 9 da ponte com a extensão. Clique numa barra ou num filtro para ver só aquela parte.</p>
+    <h1>O Goat Space já faz 45 de 50 recursos do Milanote igual. Faltam 2, e 3 estão pela metade.</h1>
+    <p class="lead">Comparei o Space (branch feat-space-braz, v0.9.7) com o código-fonte do Milanote web de hoje, a versão 3.46. A última comparação tinha sido na 3.18, em outubro. Cada linha abaixo é um recurso do Milanote e como ele está no Space. Atualizado em 29/11, 17h30: empurrar vizinhos passou para a versão nova do Milanote, o lembrete das tarefas sai como notificação do sistema, e entrou compartilhar um quadro por arquivo (isso o Milanote não tem sem conta). Às 17h, o to-do tinha ficado completo (label por tarefa, lembrete da data e data nos exports). Antes, às 16h: entrou a extensão do Chrome (o Web Clipper do Milanote), feita e testada aqui com o app rodando; fica como parcial até você instalar no seu Chrome. A paridade está quase fechada. Sons de interface, busca de imagens, editar imagem e remover fundo ficaram de fora por decisão sua. A partir daqui entram também coisas que o Milanote não tem (enquadrar com F e D, barra flutuante de organizar).</p>
+    <p class="src">Fonte: app.milanote.com, source maps públicos (4.194 arquivos originais lidos em 28/11/2026) · Space: src/app.js e os módulos de paridade, 712 testes automáticos passando, mais 9 da ponte com a extensão. Clique numa barra ou num filtro para ver só aquela parte.</p>
   </div>
   <div class="meter" aria-label="Resumo da paridade">
     <div class="big"><b id="pct">–</b><span id="pctl"></span></div>
@@ -170,7 +170,7 @@ const A=[
   ['Estilos de texto','Large heading, Normal heading, Normal, Small, Callout, Quote, Code; cores e realce.','ok'],
   ['Menu Inserir','Link para quadro, divisória e emoji. Menção fica de fora (equipe).','ok']]},
  {a:'Comportamentos',d:'O que só o código mostra.',it:[
-  ['Empurrar vizinhos','O Space faz como a versão 1. O Milanote testa uma versão 2: cada cartão guarda a intenção de layout, e colunas que carregam em partes empurram os vizinhos sem pular.','part',1],
+  ['Empurrar vizinhos','Feito como a versão nova do Milanote: alturas que mudam juntas são resolvidas de cima para baixo, desfazer e refazer não empurram, ⌘↩ empurra o que estava embaixo, linha horizontal solta desce junto e tremor de até 4 px ao digitar é ignorado. A parte das colunas que carregam em lotes não se aplica: no Space a coluna desenha tudo de uma vez.','ok',1],
   ['Colar inteligente','Mesma ordem: tarefas, tabela, arquivo, legenda, link, texto; vai para o Unsorted.','ok'],
   ['Larguras e alça','34 unidades padrão, mínimo 8, duplo clique alterna com a largura da mídia.','ok'],
   ['Paleta e seletor de cor','11 cores, transparente, custom, Background/Top strip, conta-gotas.','ok'],
@@ -190,8 +190,8 @@ const A=[
 const NEXT=[
  ['Marca no app instalado','Nome Goat Space e ícone novo já estão no protótipo. Falta o nome do aplicativo e os ícones do instalador, que entram na próxima versão publicada.'],
  ['Extensão do Chrome no seu computador','A extensão está pronta e vem dentro do app. Para você usar, falta publicar a versão nova do app; aí a janela Save from your browser mostra os 4 passos.'],
- ['Empurrar vizinhos, versão nova','O comportamento que o Milanote está testando.'],
- ['Conectar IA pelo MCP e compartilhar quadro','Combinado para hoje: eu mostro como funciona.'],
+ ['Você olhar o que entrou hoje','Extensão, to-do com lembrete, empurrar vizinhos e compartilhar quadro por arquivo estão no protótipo.'],
+ ['Conectar IA pelo MCP','Combinado: eu mostro como funciona antes de construir.'],
  ['Ao publicar o app','Testar prévia de links e o mapa novo no app; backup em arquivo automático; importar o seu Milanote.']
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

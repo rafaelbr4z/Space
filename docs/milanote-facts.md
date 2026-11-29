@@ -29,6 +29,15 @@ Markdown ao digitar: `#` `##` `*` `1.` `[]` `>` `!` ``` `---`
 
 ## Comportamentos
 - Colisão: quando um elemento cresce, os de baixo são empurrados mantendo o gap (gap > 3 unidades vira 2). Máx. 15 movimentos; desligado 5 s após carregar.
+- Colisão v2 (3.46, experimento `collisionDetectionV2`, pasta components/collision, lida em 29/11/2026):
+  - Só empurra quando uma ação avisou que a altura ia mudar ("layout intent"): atualizar conteúdo (o que muda dentro de coluna ou to-do conta para o elemento do canvas), trocar tipo, comentário, tarefa nova, soltar em coluna, mover para dentro ou fora de coluna/to-do, e ⌘↩. Desfazer e refazer não empurram. Não empurra durante redimensionar, sem permissão de escrita, nem com mais de 150 elementos no canvas.
+  - Editando: a intenção é permanente, mas mudança de até 4 px é tremor e é descartada (a medida anterior avança mesmo assim, então tremores não se somam).
+  - Atualização de vários elementos: registram como grupo e são resolvidos uma vez, de cima para baixo, cada um contra os retângulos que os de cima deixaram. Elemento empurrado duas vezes fica com o Y maior; movimento que não muda nada é descartado.
+  - Elemento que cresceu e também foi empurrado: o "antes" dele é a altura antiga no lugar antigo. Na descida só entram os vizinhos que estavam abaixo de quem empurra.
+  - ⌘↩ (cartão, to-do ou comentário): é um "insert"; finge que estava uma altura + 1 unidade acima e empurra o que encontrou. No Milanote o cartão novo nasce 1 unidade abaixo; no Space, 2.
+  - Linha: horizontal e solta é empurrável, com o comprimento dela e 12 px de altura; presa (snapped) ou inclinada não; anotação e travado também não. Linha não conta no "já estava em cima" nem limita a subida. Linha e anotação mudando de tamanho não empurram.
+  - Coluna que desenha os filhos em lotes segura a intenção e cada lote empurra a partir do fim do anterior (no Space a coluna desenha tudo de uma vez, então não se aplica).
+  - Sombra: 4 px somados embaixo do cartão no cálculo do espaço. Puxar de volta: não sobe além do Y original guardado, dos elementos de cima, nem da origem do canvas.
 - Colar externo: taskList → element → table → file → captionText → taskList → link → html → plainText. Destino: Unsorted, índice 0.
 - Larguras em unidades de grade: padrão 34, mínimo 8. Duplo clique na alça de resize alterna 34 ⇄ largura natural.
 - Cores: GREY #bbbec3, CYAN #62dbc8, GREEN #7cd651, BROWN #d58558, YELLOW #ffd14d, ORANGE #ff8d48, RED #ff5757, PINK #ff6ed4, PURPLE #ad6fff, BLUE #4ebafd, DEEP_BLUE #5882f8 + transparente + custom. Colunas usam tons claros.

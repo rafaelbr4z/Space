@@ -1,7 +1,7 @@
 /* ---- Lembretes das tarefas (Milanote 3.46: dueReminder / dueReminderTimestamp) ----
    A tarefa guarda content.remind ('due' | '10m' | '1h' | '9am' | '9amPrev') e content.reminded (o momento já avisado).
    O app confere a cada 20 s, ao voltar para a janela e ao abrir. Cada lembrete avisa uma vez: um cartão no canto de cima
-   (fica até a pessoa fechar) e, quando o sistema deixa, uma notificação do Mac/Windows.
+   (fica até a pessoa fechar) e a notificação do Mac/Windows, que é o aviso principal (pedido do Braz, 29/11).
    Só avisa com o app aberto. O que venceu com ele fechado aparece assim que abrir. */
 const REM={ TICK:20000, perm:null,
   OPTS:[['','No reminder'],['due',"When it's due"],['10m','10 minutes before'],['1h','1 hour before'],['9am',"9:00 the day it's due"],['9amPrev','9:00 the day before']] };
@@ -29,8 +29,11 @@ async function remPermission(){ try{ const T=window.__TAURI__?.notification;
     else if(typeof Notification==='undefined') REM.perm='unsupported';
     else REM.perm=Notification.permission==='default' ? await Notification.requestPermission() : Notification.permission;
   }catch(e){ REM.perm='denied'; } return REM.perm; }
-async function remSystem(tasks){ const title=tasks.length===1 ? 'Reminder' : tasks.length+' reminders';
-  const body=tasks.length===1 ? `${tasks[0].content.text||'Untitled task'} · ${dueText(tasks[0])}` : tasks.slice(0,3).map(t=>t.content.text||'Untitled task').join('\n')+(tasks.length>3?`\nand ${tasks.length-3} more`:'');
+/* A notificação do sistema (Mac/Windows) é o aviso principal: o título é a própria tarefa, embaixo a data e onde ela mora.
+   O cartão dentro do app é o complemento, para quem está com a janela na frente. */
+async function remSystem(tasks){ const one=tasks.length===1, t0=tasks[0], w0=one?remWhere(t0):'';
+  const title=one ? (t0.content.text||'Untitled task') : tasks.length+' reminders';
+  const body=one ? dueText(t0)+(w0?' · '+w0:'') : tasks.slice(0,3).map(t=>t.content.text||'Untitled task').join('\n')+(tasks.length>3?`\nand ${tasks.length-3} more`:'');
   try{ const T=window.__TAURI__?.notification;
     if(T){ if(await T.isPermissionGranted()) await T.sendNotification({title, body}); }
     else if(typeof Notification!=='undefined' && Notification.permission==='granted') new Notification(title,{body});

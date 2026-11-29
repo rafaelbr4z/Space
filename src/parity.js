@@ -29,7 +29,7 @@ function elMenuSections(fromToolbar){
     secs.push([ one&&one.type==='column'&&S.clip ? it('paste','Paste','⌘V') : null, it('cut','Cut','⌘X'), it('copy','Copy','⌘C'), canPasteStyles()?it('pstyle','Paste Styles','⌘⌥V'):null, it('dup', els.filter(isAlias).length===1?'Duplicate This Shortcut':'Duplicate','⌘D'), els.filter(isAlias).length===1?it('dupboard','Duplicate the Board It Links To'):null, els.some(mtbMovable)?{raw:mtbMenuItem()}:null, it('del','Move to Trash','⌫') ]);
     secs.push([ one&&RENAME_SEL[one.type] ? it('rename','Rename','↩') : null ]);
   }
-  secs.push([ isAlias(one) ? it('findorig','Find Original Board') : null, one&&one.type==='board' ? it('mkalias','Create a Shortcut to This Board') : null, isBoardish(one) ? it('copyboard','Copy a Link to This Board') : null, isBoardish(one) ? it('savetpl','Save as Template') : null ]);
+  secs.push([ isAlias(one) ? it('findorig','Find Original Board') : null, one&&one.type==='board' ? it('mkalias','Create a Shortcut to This Board') : null, isBoardish(one) ? it('copyboard','Copy a Link to This Board') : null, isBoardish(one) ? it('savetpl','Save as Template') : null, isBoardish(one) ? it('sharefile','Share as a File') : null ]);
   secs.push([
     all(e=>e.type==='file'||isImgFull(e)) ? it('download', one&&one.type==='image'?'Download Original Image':all(e=>e.type==='image')?'Download Original Images':'Download') : null,
     one&&one.type==='file' ? it('openfile','Open File') : null,
@@ -55,7 +55,7 @@ function runElAction(a){ const els=selEls(); const one=els.length===1?els[0]:nul
     case 'paste': return pasteIntoColumn(one.id);
     case 'cut': return cutSel(); case 'copy': return copySel(); case 'pstyle': return pasteStyles(); case 'dup': return duplicate(); case 'del': return delSel();
     case 'rename': return startEdit(one.id, RENAME_SEL[one.type]);
-    case 'findorig': return aliasFindOriginal(one); case 'savetpl': return tplSaveBoard(one.id); case 'mkalias': return aliasCreateFor(one); case 'copyboard': return aliasCopyLink(one); case 'dupboard': return duplicateLinked();
+    case 'findorig': return aliasFindOriginal(one); case 'savetpl': return tplSaveBoard(one.id); case 'sharefile': return shareBoard(one.id); case 'mkalias': return aliasCreateFor(one); case 'copyboard': return aliasCopyLink(one); case 'dupboard': return duplicateLinked();
     case 'download': return els.forEach(downloadOriginal);
     case 'openfile': return openFileModal(one);
     case 'replace': pickFor=one?one.id:els[0].id; return $('#filepick').click();
@@ -91,35 +91,67 @@ function connectSelected(){ const els=selEls().filter(e=>!isLine(e)&&e.section==
   const todo=edges.filter(ed=>!existing.has([ed.a,ed.b].sort().join('|'))); if(!todo.length){ toast('Already connected'); return; }
   commit(); todo.forEach(ed=>{ const l=mk('line',{content:{a:{x:0,y:0,el:ed.a},b:{x:0,y:0,el:ed.b},startStyle:'none',endStyle:'arrow',style:'solid',weight:2,label:'',ctrl:null}}); addEl(l); }); render(); save(); }
 
-/* ---------- 2. empurrar vizinhos quando um cartão cresce (elementCollisionActions.js) ---------- */
-const SHADOW_PAD=4, MAX_GAP=3, MAX_MOVES=15;
-let colH={}, colSuspendUntil=0;
+/* ---------- 2. empurrar vizinhos quando um cartão muda de altura ----------
+   Milanote 3.46, components/collision, versão 2 ("layout intent"). O que vale aqui:
+   - só empurra mudança de altura que veio de uma ação: desfazer/refazer não empurram (a posição salva é a que vale);
+   - várias alturas mudando no mesmo desenho são resolvidas juntas, de cima para baixo, cada uma contra o lugar
+     em que as de cima deixaram os vizinhos; um cartão que cresceu e também foi empurrado conta as duas coisas de uma vez;
+   - cartão novo por ⌘↩ cai em cima do que está embaixo: finge que estava logo acima e empurra o que encontrou;
+   - enquanto se edita, variação de até 4 px é tremor (troca de fonte, editor montando) e não empurra;
+   - linha horizontal solta é empurrada pelo comprimento dela (12 px de altura); linha presa ou inclinada, anotação
+     e cartão travado não se mexem; linha e anotação mudando de tamanho não empurram ninguém.
+   Igual à versão 1: mantém o espaço que havia (maior que 3 unidades vira 2), puxa de volta até o lugar original,
+   no máximo 15 movimentos, nada em quadros com mais de 150 itens. */
+const SHADOW_PAD=4, MAX_GAP=3, MAX_MOVES=15, WOBBLE=4, LINE_H=12;
+let colH={}, colMute=false; const colInserts=new Set(), COL_INSERT=new Set(['note','tasks','comment']);
 const ov=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
-function rectNow(e){ const n=nodesFor(e.id)[0]; return {l:e.x, t:e.y, r:e.x+(n?n.offsetWidth:(e.w||typeWidth(e.type))), b:e.y+(n?n.offsetHeight:0)}; }
+const colLineFree = e => { const c=e.content||{}; return !!(c.a&&c.b) && !c.a.el && !c.b.el && c.a.y===c.b.y; };
+function rectNow(e){ if(isLine(e)){ const a=e.content.a, b=e.content.b; return {l:Math.min(a.x,b.x), t:a.y, r:Math.max(a.x,b.x), b:a.y+LINE_H}; }
+  const n=nodesFor(e.id)[0]; return {l:e.x, t:e.y, r:e.x+(n?n.offsetWidth:(e.w||typeWidth(e.type))), b:e.y+(n?n.offsetHeight:0)}; }
+function colMoveTo(e, ny){ if(isLine(e)){ const c=e.content, d=ny-c.a.y; c.a.y+=d; c.b.y+=d; if(c.ctrl) c.ctrl.y+=d; } else e.y=ny; }
+/* medições deste desenho não empurram (desfazer, refazer): a altura nova é só anotada */
+function colQuiet(){ colMute=true; requestAnimationFrame(()=>requestAnimationFrame(()=>{ colMute=false; })); }
 const colRO = typeof ResizeObserver!=='undefined' ? new ResizeObserver(entries=>{
-  const changes=[]; entries.forEach(en=>{ const n=en.target; if(!n.isConnected) return; const id=n.dataset.id; const e=S.els[id]; if(!e||e.section!=='canvas') return; const h=n.offsetHeight; const old=colH[id]; colH[id]=h; if(old==null||old===0||old===h) return; if(Date.now()<colSuspendUntil||drag||resizing) return; changes.push({e,old,h}); });
-  if(!changes.length) return; const moved=new Set(); const budget={n:0};
-  changes.forEach(({e,old,h})=>{ const cur=rectNow(e); const prev={...cur,b:e.y+old}; checkCollisions(e.id, prev, cur, new Set(), budget, moved); });
-  if(moved.size){ moved.forEach(id=>{ const e=S.els[id]; nodesFor(id).forEach(n=>{ if(n.closest('#world')) n.style.top=e.y+'px'; }); }); renderLines(); save(); }
+  const ch=[]; entries.forEach(en=>{ const n=en.target; if(!n.isConnected) return; const id=n.dataset.id; const e=S.els[id]; if(!e||e.section!=='canvas') return; const h=n.offsetHeight; const old=colH[id]; colH[id]=h;
+    if(isLine(e)||e.type==='drawing') return;
+    if(old==null||old===0){ if(h>0 && colInserts.has(id)){ colInserts.delete(id); ch.push({e,h,isNew:true}); } return; }
+    if(old!==h) ch.push({e,old,h}); });
+  if(!ch.length || colMute || drag || resizing) return;
+  const ed=document.activeElement?.closest?.('#world > .el')?.dataset.id;
+  const act=ch.filter(c=>c.isNew || c.e.id!==ed || Math.abs(c.h-c.old)>WOBBLE).sort((a,b)=>a.e.y-b.e.y); if(!act.length) return;
+  // o "antes" de cada um: a altura antiga no lugar em que ele está agora (cartão novo: logo acima de onde caiu)
+  const before={}; act.forEach(c=>{ const cur=rectNow(c.e); before[c.e.id]= c.isNew ? {...cur, t:cur.t-(c.h+GRID), b:cur.b-(c.h+GRID), isNew:true} : {...cur, b:c.e.y+c.old}; });
+  const moved=new Set(), budget={n:0};
+  act.forEach(c=>{ if(moved.has(c.e.id)) return;   // já foi empurrado por um de cima, e o crescimento dele entrou na mesma conta
+    checkCollisions(c.e.id, before[c.e.id], rectNow(c.e), new Set(), budget, moved, before); });
+  if(moved.size){ moved.forEach(id=>{ const e=S.els[id]; if(isLine(e)) return; nodesFor(id).forEach(n=>{ if(n.closest('#world')) n.style.top=e.y+'px'; }); }); renderLines(); save(); }
 }) : null;
-function checkCollisions(id, prev, cur, handled, budget, moved){ handled.add(id); const dh=cur.b-prev.b; if(!dh) return; const g=GRID;
+/* R: os retângulos como estavam no começo desta resolução (as decisões usam esse retrato; quem é empurrado duas
+   vezes fica no lugar mais baixo). pool: na descida, só entram os vizinhos que estavam abaixo de quem empurra. */
+function checkCollisions(id, prev, cur, handled, budget, moved, before={}, R=new Map(), pool=null){ handled.add(id); const dh=cur.b-prev.b; if(!dh) return; const g=GRID;
   const origPad={...prev,b:prev.b+g*(MAX_GAP+1)}, newPad={...cur,b:cur.b+g*(MAX_GAP+1)}, coll={...cur,b:cur.b+g*MAX_GAP};
-  const all=canvasKids(S.cur).filter(x=>!isLine(x)&&x.type!=='drawing'); if(all.length>150) return;
-  const nbs=all.filter(x=>x.id!==id&&!x.locked&&!handled.has(x.id));
-  for(const nb of nbs){ const r=rectNow(nb); if(r.b<=r.t) continue; if(ov(prev,r)) return; }
-  const shifted=[];
-  for(const nb of nbs){ const r=rectNow(nb); if(r.b<=r.t) continue;
+  const all=canvasKids(S.cur).filter(x=>x.type!=='drawing' && (!isLine(x) || colLineFree(x))); if(all.length>150) return;
+  const rect=x=>{ let r=R.get(x.id); if(!r){ r=rectNow(x); R.set(x.id,r); } return r; };
+  const nbs=(pool||all).filter(x=>x.id!==id&&!x.locked);
+  // já estava em cima de alguém antes de mudar: não mexe em nada (cartão novo e linhas não entram nessa conta)
+  if(!prev.isNew) for(const nb of nbs){ if(isLine(nb)) continue; const r=rect(nb); if(r.b<=r.t) continue; if(ov(prev,r)) return; }
+  const shifted=[], below=[];
+  for(const nb of nbs){ const r=rect(nb); if(r.b<=r.t) continue; if(r.t>=prev.b) below.push(nb);
     const down = dh>0 && !ov(prev,r) && ov(coll,r);
     const up = dh<0 && ov(origPad,r) && !ov(cur,r);
-    if(!down&&!up){ if(dh>0 && !ov(origPad,r) && ov(newPad,r) && nb.origY==null) nb.origY=nb.y; continue; }
+    if(!down&&!up){ if(dh>0 && !ov(origPad,r) && ov(newPad,r) && nb.origY==null) nb.origY=r.t; continue; }
     const gap=Math.round((r.t-(prev.b+SHADOW_PAD))/g); const margin=gap>MAX_GAP?2:gap;
     let ny=(Math.round((cur.b+SHADOW_PAD)/g)+margin)*g;
-    if(up){ all.forEach(x=>{ if(x.id===nb.id||handled.has(x.id)) return; const xr=rectNow(x); if(xr.l<r.r&&xr.r>r.l&&xr.b<=r.t&&xr.b>ny-2*g) ny=Math.max(ny,snap(xr.b+2*g)); }); ny=Math.max(ny, nb.origY ?? -1e9); if(ny>=nb.y) continue; }
-    if(down && gap>MAX_GAP && nb.origY==null) nb.origY=nb.y;
+    if(up){ all.forEach(x=>{ if(x.id===nb.id||handled.has(x.id)||isLine(x)) return; const xr=rect(x); if(xr.l<r.r&&xr.r>r.l&&xr.b<=r.t&&xr.b>ny-2*g) ny=Math.max(ny,snap(xr.b+2*g)); }); ny=Math.max(ny, nb.origY ?? -1e9); if(ny>=r.t) continue; }
+    if(down && gap>MAX_GAP && nb.origY==null) nb.origY=r.t;
     if(up && nb.origY!=null && ny<=nb.origY) delete nb.origY;
-    if(ny===nb.y) continue; if(budget.n>=MAX_MOVES) break; budget.n++;
-    const h=r.b-r.t; nb.y=ny; moved.add(nb.id); handled.add(nb.id); shifted.push({id:nb.id,prev:r,cur:{...r,t:ny,b:ny+h}}); }
-  shifted.forEach(s=>checkCollisions(s.id, s.prev, s.cur, handled, budget, moved)); }
+    const at=isLine(nb) ? nb.content.a.y : nb.y;
+    if(ny===at || (moved.has(nb.id) && ny<at)) continue; if(budget.n>=MAX_MOVES) break; budget.n++;
+    const h=r.b-r.t; colMoveTo(nb, ny); moved.add(nb.id); handled.add(nb.id);
+    // vizinho que também mudou de altura neste desenho: o "antes" dele é a altura antiga no lugar antigo
+    shifted.push({id:nb.id, prev:before[nb.id] ? {...before[nb.id], isNew:false} : r, cur:{...r,t:ny,b:ny+h}}); }
+  shifted.forEach(s=>checkCollisions(s.id, s.prev, s.cur, handled, budget, moved, before, R, below)); }
+afterRestore=(f=>function(){ colQuiet(); return f.apply(this,arguments); })(afterRestore);
 function observeCanvas(){ if(!colRO) return; colRO.disconnect(); world.querySelectorAll(':scope > .el').forEach(n=>colRO.observe(n)); }
 
 /* ---------- 3. quick line + duplo clique na alça de largura ---------- */
@@ -129,7 +161,7 @@ function toggleNaturalWidth(e){ if(e.locked) return; let natural=CARD_W; if(e.ty
 
 /* ---------- 4. atalhos (keyboardShortcuts.js) ---------- */
 function setUi(step){ const sizes=[0.8,0.9,1]; let i=sizes.indexOf(S.ui); if(i<0) i=2; i=clamp(i+step,0,2); S.ui=sizes[i]; try{ localStorage.setItem('space-ui',S.ui); }catch{} applyView(); toast(['Small','Medium','Large'][i]+' interface'); }
-function newOfSelectedType(){ const e=selEls()[0]; if(!e||e.section!=='canvas') return; const n=nodesFor(e.id)[0]; commit(); const ne=mk(['board','alias','line','drawing','image','file','swatch','sketch'].includes(e.type)?'note':e.type); ne.x=e.x; ne.y=snap(e.y+(n?.offsetHeight||100)+GRID*2); if(e.w) ne.w=e.w; ne.color=e.color; if(BG_TYPES.has(ne.type)) ne.bg=e.bg; addEl(ne); if(ne.type==='tasks'){ const t=mk('task',{parentId:ne.id,section:'list',index:0}); S.els[t.id]=t; } S.sel=new Set([ne.id]); render(); save(); startEdit(ne.id, {note:'.body',column:'.ct',tasks:'.tt',link:'.lt',comment:'.cmt',doc:'.dt'}[ne.type]); }
+function newOfSelectedType(){ const e=selEls()[0]; if(!e||e.section!=='canvas') return; const n=nodesFor(e.id)[0]; commit(); const ne=mk(['board','alias','line','drawing','image','file','swatch','sketch'].includes(e.type)?'note':e.type); ne.x=e.x; ne.y=snap(e.y+(n?.offsetHeight||100)+GRID*2); if(e.w) ne.w=e.w; ne.color=e.color; if(BG_TYPES.has(ne.type)) ne.bg=e.bg; addEl(ne); if(COL_INSERT.has(ne.type)) colInserts.add(ne.id); if(ne.type==='tasks'){ const t=mk('task',{parentId:ne.id,section:'list',index:0}); S.els[t.id]=t; } S.sel=new Set([ne.id]); render(); save(); startEdit(ne.id, {note:'.body',column:'.ct',tasks:'.tt',link:'.lt',comment:'.cmt',doc:'.dt'}[ne.type]); }
 function navDown(){ const one=selEls()[0]; if(isBoardish(one)&&S.sel.size===1) return boardEnter(one); const f=S.fwd[S.cur]; if(f&&alive(S.els[f])) openBoard(f); }
 function navUp(){ const up=crumbUpId(S.cur); if(up){ S.fwd[up]=S.cur; openBoard(up); } }
 document.addEventListener('keydown', ev=>{ const mod=ev.metaKey||ev.ctrlKey; const typing=ev.target.isContentEditable||['INPUT','TEXTAREA'].includes(ev.target.tagName); if(typing||$('#modal').classList.contains('open')) return;

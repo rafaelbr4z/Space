@@ -1308,3 +1308,9 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .remc .rshow:hover{background:var(--card-3)}
 .remc .rx{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}.remc .rx:hover{background:var(--card-2);color:var(--ink)}.remc .rx svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){.remc,.task.remhit{animation:none}}
+
+/* pergunta de conectar a extensão: mesmo respiro da janela de instalação */
+#modal .box.capask{width:min(480px,94vw);padding:30px 32px 26px;gap:0}
+#modal .box.capask h2{font-size:24px;margin:0 0 10px}
+#modal .box.capask p{font-size:14.5px;line-height:1.55;color:var(--text-2);text-wrap:pretty}#modal .box.capask p b{color:var(--text);font-weight:600}
+#modal .box.capask .row{justify-content:flex-end;margin-top:26px}

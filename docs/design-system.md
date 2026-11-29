@@ -45,8 +45,8 @@ No código: bloco "v0.9 — Space Apple" no fim de `src/style.css`; os tokens no
 
 ## Extensão do navegador (29/11)
 - **Janela "Save from your browser"** (`.box.capbox`, 580px, respiro de 32px): título em 24px, um parágrafo curto em 14,5px, depois 4 passos em lista com um fio fino entre eles (sem caixas). Cada passo tem 16px de respiro em cima e embaixo, o número num círculo de 28px em `control`, o nome do passo em 14,5/600 e uma linha de explicação em 13,5px `text-2`; quando tem ação, o botão fica à direita (pílula de 30px em `control`). Abaixo, uma nota em 12,5px e o rodapé: estado da conexão à esquerda (ponto de 9px, `text-3` esperando, `#34c759` conectado) e os botões à direita, *Do this later* e *Done* (`action`) na primeira vez ou só *Close* pelo perfil. Em tela estreita o botão do passo desce para baixo do texto.
-- **Pergunta de conectar**: modal padrão, título *Connect the browser extension?*, *Not now* e *Connect* (`action`).
-- **Popup da extensão** (300px): marca de 22px + nome em 15/600; bloco de estado em cinza claro (raio 10) com ponto verde `#1f9d55` ou vermelho da marca `#ff4a2b`; botão *Save this page* em tinta, 36px, raio 10; dica em 12px. Claro e escuro seguem o sistema.
+- **Pergunta de conectar** (`.box.capask`, 480px, respiro de 30/32px): título em 24px, um parágrafo em 14,5px, botões à direita com 26px de distância do texto: *Not now* e *Connect* (`action`).
+- **Popup da extensão** (320px, respiro de 22px): marca de 22px + nome em 16/600; bloco de estado em cinza claro (raio 12, 14/16px por dentro) com ponto verde `#1f9d55` ou vermelho da marca `#ff4a2b`; botão *Save this page* em tinta, 40px, raio 10; dica em 12,5px. Claro e escuro seguem o sistema.
 - **Aviso na página**: pílula de tinta `#0a0a0a` no canto de baixo à direita, raio 12, 13/500, some sozinha em 2,2s; com o app fechado ganha uma barra `#ff4a2b` à esquerda e fica 4,2s.
 - **Ícone da extensão**: o ícone de app escuro (`GoatSpace-icone-escuro.svg`) em 16, 32, 48 e 128. O número de itens esperando aparece em `#ff4a2b`.
 - Textos sempre dizem onde o item foi parar (*Unsorted*) e o que fazer a seguir; nada de termos técnicos.

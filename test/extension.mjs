@@ -54,7 +54,7 @@ try {
   await g(() => self.__goat.save({ kind: 'link', url: 'https://example.com/while-closed-2' }));
   let s = await state();
   ok('the icon shows how many are waiting and a retry is scheduled', s.queue.length === 2 && s.badge === '2' && s.alarm, JSON.stringify({ n: s.queue.length, badge: s.badge, alarm: s.alarm }));
-  const pop = await ctx.newPage(); await pop.setViewportSize({ width: 300, height: 260 }); await pop.goto(ORIGIN + '/popup.html'); await pop.waitForTimeout(700);
+  const pop = await ctx.newPage(); await pop.setViewportSize({ width: 320, height: 300 }); await pop.goto(ORIGIN + '/popup.html'); await pop.waitForTimeout(700);
   let pt = await pop.evaluate(() => ({ t: document.querySelector('#stt').textContent, s: document.querySelector('#sts').textContent, cls: document.querySelector('#st').className }));
   ok('popup says the app is closed and how many items wait', pt.t === 'Goat Space is closed' && /2 items are saved here/.test(pt.s) && /off/.test(pt.cls), JSON.stringify(pt));
   await pop.screenshot({ path: 'test/extension-popup-closed.png' });

@@ -90,7 +90,7 @@ ok('at the moment it fires once', (await tick(at(2026, 11, 15, 16, 0))) === 1);
 await p.waitForTimeout(200);
 let cs = await cards(), ns = await notes();
 ok('a card appears in the app with the task, the date and where it lives', cs.length === 1 && cs[0].id === ids.t1 && cs[0].title === 'Send storyboard' && /Due 15 Dec/.test(cs[0].sub) && /Delivery · Work/.test(cs[0].sub), JSON.stringify(cs));
-ok('the system notification is sent too', ns.length === 1 && ns[0].title === 'Reminder' && /Send storyboard · Due 15 Dec/.test(ns[0].body), JSON.stringify(ns));
+ok('the system notification is sent too', ns.length === 1 && ns[0].title === 'Send storyboard' && /^Due 15 Dec · Delivery · Work$/.test(ns[0].body), JSON.stringify(ns));
 await p.screenshot({ path: 'test/remind-card.png' });
 ok('it does not fire again', (await tick(at(2026, 11, 15, 16, 1))) === 0 && (await tick(at(2026, 11, 16, 9))) === 0 && (await cards()).length === 1 && (await notes()).length === 0);
 await p.click('#reminders .rshow'); await p.waitForTimeout(500);
@@ -167,7 +167,7 @@ ok('desktop: choosing a reminder asks the system for permission', (await p3.eval
 const dueAt = await p3.evaluate(id => window.__space.S.els[id].content.due, tk);
 await p3.evaluate(n => window.__spaceRem.tick(n), dueAt + 1000); await p3.waitForTimeout(300);
 const sent = await p3.evaluate(() => window.__tn.sent);
-ok('desktop: the reminder goes out as a system notification', sent.length === 1 && sent[0].title === 'Reminder' && /Call the client/.test(sent[0].body), JSON.stringify(sent));
+ok('desktop: the reminder goes out as a system notification', sent.length === 1 && sent[0].title === 'Call the client' && /^Due /.test(sent[0].body) && /Today · Home/.test(sent[0].body), JSON.stringify(sent));
 ok('desktop: no page errors', errs3.length === 0, errs3.join(' | '));
 
 await b.close(); printed = true;

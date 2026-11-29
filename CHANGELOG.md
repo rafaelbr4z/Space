@@ -1,6 +1,16 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- **Empurrar vizinhos, versão nova** (como o Milanote 3.46 está fazendo):
+  - duas ou mais alturas mudando ao mesmo tempo são resolvidas juntas, de cima para baixo; antes um cartão podia parar em cima do outro;
+  - **desfazer e refazer não empurram mais**: cada cartão volta exatamente para onde estava salvo;
+  - **⌘↩** cria o cartão embaixo e empurra o que já estava lá (antes ele caía em cima);
+  - linha horizontal solta desce junto com o cartão que cresce e volta quando ele encolhe; linha presa a cartões ou inclinada fica onde está;
+  - enquanto se digita, variação de até 4 px (troca de fonte, editor abrindo) não mexe em ninguém.
+- **Notificação do lembrete pelo sistema** como aviso principal: o título é a própria tarefa e embaixo vão a data e o quadro. Conferido com o app de verdade rodando (Linux): a notificação saiu no sistema na hora certa. O cartão dentro do app continua como complemento.
+- **Compartilhar um quadro por arquivo**: botão direito no quadro > *Share as a File* (ou Export > *Share this board as a file*) grava um arquivo com o quadro, tudo dentro dele, as labels e as imagens. Quem recebe usa Export > *Import*: o quadro entra ao lado do que já existe, sem substituir nada. Tudo local, sem conta.
+- Corrigido: o backup completo não levava as imagens das prévias de link. Agora leva todas as imagens e arquivos citados.
+- Popup da extensão e a pergunta *Connect the browser extension?* com o mesmo respiro da janela de instalação.
 - **To-do completo.** Três coisas que faltavam nas tarefas:
   - **Label em cada tarefa**: com o cursor numa tarefa, a barra ganha *Label*. É o mesmo popup de labels dos cartões (criar, marcar, renomear, cor). A label aparece como chip ao lado da data; clicar no chip abre o popup para trocar ou tirar.
   - **Lembrete da data**: no calendário da tarefa, embaixo da hora, dá para escolher *When it's due*, *10 minutes before*, *1 hour before*, *9:00 the day it's due* ou *9:00 the day before* (as opções do Milanote). O chip ganha um sino. Na hora, aparece um cartão no canto de cima do app (com *Show*, que leva até a tarefa) e uma notificação do Mac ou do Windows. Vários lembretes juntos viram um cartão cada e uma notificação só.
