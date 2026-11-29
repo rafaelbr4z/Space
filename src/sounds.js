@@ -2,12 +2,17 @@
    Mesmos momentos do Milanote (pegar, soltar, soltar em quadro, conectar linha, apagar, marcar tarefa, tarefa nova,
    abrir popup, passar o mouse na barra), com variações que nunca repetem duas vezes seguidas.
    Os áudios do Milanote são arquivos deles; aqui cada som é sintetizado na hora (WebAudio), curto e baixo.
-   Liga/desliga: botão direito no fundo do quadro → Interface Sounds (guardado no navegador). */
-const SND = { VOL:0.42, KEY:'space.sounds', VAR:[1, 1.07, 0.93, 1.13] };
-let sndCtx=null, sndOut=null, sndUnlocked=false, sndPref=true; const sndLast={}, sndBatch=new Set();
-try{ sndPref = localStorage.getItem(SND.KEY)!=='off'; }catch{}
+   Começam DESLIGADOS (pedido do Braz). Liga/desliga e volume: botão do alto-falante na barra de cima (guardado no
+   navegador: space.sounds = 'on', space.sounds.vol = 0..100). */
+const SND = { MAX:0.72, KEY:'space.sounds', VKEY:'space.sounds.vol', DEF_VOL:50, VAR:[1, 1.07, 0.93, 1.13] };
+let sndCtx=null, sndOut=null, sndUnlocked=false, sndPref=false, sndVol=SND.DEF_VOL; const sndLast={}, sndBatch=new Set();
+try{ sndPref = localStorage.getItem(SND.KEY)==='on'; const v=parseInt(localStorage.getItem(SND.VKEY),10); if(v>=0 && v<=100) sndVol=v; }catch{}
 function sndOn(){ return sndPref; }
-function sndSetOn(v){ sndPref=!!v; try{ localStorage.setItem(SND.KEY, v?'on':'off'); }catch{} if(v) snd('switchOn'); toast(v?'Interface sounds on':'Interface sounds off'); }
+const sndGainOf = v => SND.MAX*Math.pow(v/100, 2);          // curva quadrática: o controle anda mais suave no volume baixo
+function sndApplyVol(){ const g=sndGainOf(sndVol); if(sndOut) sndOut.gain.value=g; window.__sndGain=g; }
+function sndSetVol(v){ sndVol=Math.max(0, Math.min(100, Math.round(v))); try{ localStorage.setItem(SND.VKEY, String(sndVol)); }catch{} sndApplyVol(); }
+function sndSetOn(v){ if(!v) snd('switchOff'); sndPref=!!v; try{ localStorage.setItem(SND.KEY, v?'on':'off'); }catch{} if(v) snd('switchOn'); sndBtnPaint(); }
+function sndBtnPaint(){ const b=$('#sndbtn'); if(!b) return; b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', ICONS[sndPref?'sound':'soundoff']); b.classList.toggle('dim', !sndPref); b.title=sndPref?'Interface sounds: on':'Interface sounds: off'; }
 
 function sndTone(c, out, t0, o){ const os=c.createOscillator(), a=c.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.f0, t0); if(o.f1 && o.f1!==o.f0) os.frequency.exponentialRampToValueAtTime(o.f1, t0+o.dur);
   a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(o.g, t0+0.004); a.gain.exponentialRampToValueAtTime(0.0001, t0+o.dur); os.connect(a); a.connect(out); os.start(t0); os.stop(t0+o.dur+0.03); }
@@ -38,7 +43,7 @@ function snd(id){
   const def=id && SND_DEFS[id]; if(!def || sndBatch.has(id)) return; sndBatch.add(id); if(sndBatch.size===1) setTimeout(()=>sndBatch.clear(), 0);
   if(!sndPref || !sndUnlocked) return;
   const log=window.__sndLog||(window.__sndLog=[]); log.push(id); if(log.length>300) log.splice(0, 100);   // usado pelos testes
-  try{ if(!sndCtx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; sndCtx=new AC(); sndOut=sndCtx.createGain(); sndOut.gain.value=SND.VOL; sndOut.connect(sndCtx.destination); }
+  try{ if(!sndCtx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; sndCtx=new AC(); sndOut=sndCtx.createGain(); sndOut.connect(sndCtx.destination); sndApplyVol(); }
     if(sndCtx.state==='suspended') sndCtx.resume();
     const v=sndPick(def.n, sndLast[id]); sndLast[id]=v; def.play(sndCtx, sndOut, sndCtx.currentTime+0.002, SND.VAR[v]||1);
   }catch(err){ /* sem áudio neste ambiente: segue mudo */ }
@@ -84,5 +89,19 @@ let sndRollKey=null;
 $('#tools').addEventListener('mouseover', ev=>{ const t=ev.target.closest('.tool.draggable'); const k=t ? t.dataset.tool : null; if(k===sndRollKey) return; sndRollKey=k; if(k && !drag) snd(k==='swatch' ? 'roll2' : 'roll'); });
 $('#tools').addEventListener('mouseleave', ()=>{ sndRollKey=null; });
 
-/* Liga/desliga pelo menu do fundo do quadro. */
-cmenu.addEventListener('click', ev=>{ const b=ev.target.closest('button[data-a=sounds]'); if(!b) return; ev.stopImmediatePropagation(); cmenu.style.display='none'; const on=!sndOn(); if(!on) snd('switchOff'); sndSetOn(on); }, true);
+/* Configurador na barra de cima: botão do alto-falante abre um painel pequeno com a chave liga/desliga e o volume. */
+function sndPopDraw(p){
+  p.innerHTML=`<div class="sr"><span class="lb">Interface sounds</span><button class="sw${sndPref?' on':''}" role="switch" aria-checked="${sndPref}" title="Turn interface sounds on or off"><i></i></button></div>`
+    +`<div class="sv${sndPref?'':' off'}"><span class="lb">Volume</span><input type="range" min="0" max="100" step="5" value="${sndVol}"${sndPref?'':' disabled'}><span class="pv">${sndVol}%</span></div>`;
+}
+function sndPopOpen(){
+  closePop(); const b=$('#sndbtn'); const p=document.createElement('div'); p.className='pop sndpop'; document.body.appendChild(p); sndPopDraw(p);
+  const r=b.getBoundingClientRect(); p.style.left=Math.max(8, Math.min(innerWidth-p.offsetWidth-8, r.right-p.offsetWidth))+'px'; p.style.top=(r.bottom+8)+'px';
+  p.addEventListener('pointerdown', ev=>ev.stopPropagation());
+  p.addEventListener('click', ev=>{ if(!ev.target.closest('.sw')) return; sndSetOn(!sndPref); sndPopDraw(p); });
+  p.addEventListener('input', ev=>{ if(ev.target.type!=='range') return; sndSetVol(+ev.target.value); p.querySelector('.pv').textContent=sndVol+'%'; });
+  p.addEventListener('change', ev=>{ if(ev.target.type==='range'){ sndBatch.delete('drop'); snd('drop'); } });   // solta o controle: toca uma amostra no volume novo
+}
+let sndPopWas=false; window.addEventListener('pointerdown', ()=>{ sndPopWas=!!document.querySelector('.pop.sndpop'); }, true);   // antes de o app fechar os popups
+$('#sndbtn').addEventListener('click', ()=>{ if(sndPopWas){ closePop(); sndPopWas=false; return; } sndPopOpen(); });
+sndBtnPaint(); sndApplyVol();

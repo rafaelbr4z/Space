@@ -6,7 +6,8 @@ const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { 
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 const res = []; const ok = (n, c, info = '') => res.push([c ? 'PASS' : 'FAIL', n, info]);
 let printed = false; process.on('exit', () => { if (!printed) for (const r of res) console.log(r[0], r[1], r[2] ? '— ' + r[2] : ''); });
-await p.goto(url); await p.waitForTimeout(700);
+await p.goto(url); await p.waitForTimeout(500);
+await p.evaluate(() => localStorage.setItem('space.sounds', 'on')); await p.reload(); await p.waitForTimeout(700);   // os sons começam desligados; aqui ligados para testar os momentos
 const ev = (f, a) => p.evaluate(f, a);
 const take = () => ev(() => { const l = (window.__sndLog || []).slice(); window.__sndLog = []; return l.join(','); });
 const ids = await ev(() => { const s = window.__space, S = s.S;
@@ -88,22 +89,39 @@ if (hd) { r = await rect(ids.L); await take(); await p.mouse.move(hd.x, hd.y); a
   ok('a line end released on empty canvas: pickup, then drop', lg === 'pickup,drop' && ln.bel && !ln.ael && (ln.ax !== 150 || ln.ay !== 600), lg + ' ' + JSON.stringify(ln));
 } else ok('line end handle found', false, 'no [data-end] handle');
 await p.keyboard.press('Escape'); await p.mouse.click(1250, 850); await p.waitForTimeout(100); await take();
-// 10. menu do fundo e o liga/desliga
+// 10. menu do fundo toca o popup; o liga/desliga não mora mais ali
 await p.mouse.click(1100, 500, { button: 'right' }); await p.waitForTimeout(200); lg = await take();
-const item = await ev(() => { const b2 = document.querySelector('#cmenu button[data-a=sounds]'); return b2 ? { label: b2.querySelector('.lb').textContent, on: b2.querySelector('.ck').classList.contains('on') } : null; });
-ok('right-click menu plays popup and has "Interface Sounds" ticked', lg === 'popup' && item?.label === 'Interface Sounds' && item.on, lg + ' ' + JSON.stringify(item));
-await p.click('#cmenu button[data-a=sounds]'); await p.waitForTimeout(200); lg = await take();
-const offToast = await ev(() => document.querySelector('#toast').textContent);
-await p.mouse.dblclick(1050, 520); await p.waitForTimeout(250); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); const silent = await take();
-ok('turning sounds off: last sound is the switch, then silence', lg === 'switchOff' && offToast === 'Interface sounds off' && silent === '', lg + ' / ' + offToast + ' / ' + silent);
-await p.mouse.click(1100, 700, { button: 'right' }); await p.waitForTimeout(200);
-const item2 = await ev(() => document.querySelector('#cmenu button[data-a=sounds] .ck').classList.contains('on'));
-await p.click('#cmenu button[data-a=sounds]'); await p.waitForTimeout(200); lg = await take();
-ok('turning them on again plays the switch-on', item2 === false && lg === 'switchOn', item2 + ' ' + lg);
-await p.reload(); await p.waitForTimeout(700);
-await ev(() => { try { localStorage.setItem('space.sounds', 'off'); } catch {} }); await p.reload(); await p.waitForTimeout(700); await p.mouse.click(1250, 850); await p.mouse.dblclick(1050, 520); await p.waitForTimeout(250);
-ok('the choice is remembered after reloading', (await take()) === '');
-await ev(() => { try { localStorage.removeItem('space.sounds'); } catch {} });
+ok('right-click menu plays popup; the sound switch is not in this menu', lg === 'popup' && await ev(() => !document.querySelector('#cmenu button[data-a=sounds]')), lg);
+await p.keyboard.press('Escape'); await p.mouse.click(1250, 850); await p.waitForTimeout(100);
+// 11. configurador na barra de cima; começa desligado
+await ev(() => { localStorage.removeItem('space.sounds'); localStorage.removeItem('space.sounds.vol'); }); await p.reload(); await p.waitForTimeout(700);
+await p.mouse.click(1250, 850); await p.mouse.dblclick(1050, 520); await p.waitForTimeout(250); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+const st0 = await ev(() => { const b2 = document.querySelector('#sndbtn'); const h = document.querySelector('#hdr').getBoundingClientRect(), r2 = b2.getBoundingClientRect(); return { dim: b2.classList.contains('dim'), svg: b2.querySelectorAll('svg').length, inHdr: r2.top >= h.top && r2.bottom <= h.bottom, title: b2.title }; });
+ok('sounds start off: nothing plays, and the top bar has a dimmed speaker button', (await take()) === '' && st0.dim && st0.svg === 1 && st0.inHdr && /off/.test(st0.title), JSON.stringify(st0));
+await p.click('#sndbtn'); await p.waitForTimeout(200);
+const pop0 = await ev(() => { const q = document.querySelector('.pop.sndpop'); if (!q) return null; const b2 = document.querySelector('#sndbtn').getBoundingClientRect(), r2 = q.getBoundingClientRect(); return { label: q.querySelector('.sr .lb').textContent, on: q.querySelector('.sw').classList.contains('on'), dis: q.querySelector('input[type=range]').disabled, val: q.querySelector('input[type=range]').value, pv: q.querySelector('.pv').textContent, under: r2.top >= b2.bottom && Math.abs(r2.right - b2.right) <= 2 }; });
+ok('the button opens a small panel under it: switch off, volume 50% and disabled', pop0?.label === 'Interface sounds' && pop0.on === false && pop0.dis === true && pop0.val === '50' && pop0.pv === '50%' && pop0.under, JSON.stringify(pop0));
+await p.click('.pop.sndpop .sw'); await p.waitForTimeout(200); lg = await take();
+const st1 = await ev(() => ({ on: document.querySelector('.pop.sndpop .sw').classList.contains('on'), dis: document.querySelector('.pop.sndpop input[type=range]').disabled, dim: document.querySelector('#sndbtn').classList.contains('dim'), ls: localStorage.getItem('space.sounds'), gain: window.__sndGain }));
+ok('turning the switch on plays the switch sound, lights the button and enables the volume', lg === 'switchOn' && st1.on && !st1.dis && !st1.dim && st1.ls === 'on' && Math.abs(st1.gain - 0.18) < 1e-9, lg + ' ' + JSON.stringify(st1));
+await ev(() => { const i = document.querySelector('.pop.sndpop input[type=range]'); i.value = '20'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(150); lg = await take();
+const st2 = await ev(() => ({ pv: document.querySelector('.pop.sndpop .pv').textContent, gain: window.__sndGain, ls: localStorage.getItem('space.sounds.vol') }));
+ok('moving the volume changes the level, shows the number and plays a sample', lg === 'drop' && st2.pv === '20%' && st2.ls === '20' && Math.abs(st2.gain - 0.72 * 0.04) < 1e-9, lg + ' ' + JSON.stringify(st2));
+await ev(() => { const i = document.querySelector('.pop.sndpop input[type=range]'); i.value = '0'; i.dispatchEvent(new Event('input', { bubbles: true })); }); const mute = await ev(() => window.__sndGain);
+await ev(() => { const i = document.querySelector('.pop.sndpop input[type=range]'); i.value = '100'; i.dispatchEvent(new Event('input', { bubbles: true })); }); const full = await ev(() => window.__sndGain);
+ok('volume goes from silent (0%) to 0.72 (100%)', mute === 0 && Math.abs(full - 0.72) < 1e-9, mute + ' .. ' + full);
+await ev(() => { const i = document.querySelector('.pop.sndpop input[type=range]'); i.value = '35'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+await p.screenshot({ path: '/tmp/space-test-sndpop.png', clip: { x: 900, y: 0, width: 500, height: 150 } });
+await p.click('#sndbtn'); await p.waitForTimeout(200); const closed = await ev(() => !document.querySelector('.pop.sndpop'));
+await p.click('#sndbtn'); await p.waitForTimeout(200); const reopened = await ev(() => !!document.querySelector('.pop.sndpop'));
+ok('clicking the button again closes the panel, and once more reopens it', closed && reopened);
+await take(); await p.reload(); await p.waitForTimeout(700); await p.mouse.click(1250, 850); await p.mouse.dblclick(1050, 620); await p.waitForTimeout(250); lg = await take();
+const st3 = await ev(() => ({ dim: document.querySelector('#sndbtn').classList.contains('dim'), gain: window.__sndGain }));
+ok('the choice and the volume are remembered after reloading', lg === 'drop' && !st3.dim && Math.abs(st3.gain - 0.72 * 0.35 * 0.35) < 1e-9, lg + ' ' + JSON.stringify(st3));
+await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.click('#sndbtn'); await p.waitForTimeout(150); await take(); await p.click('.pop.sndpop .sw'); await p.waitForTimeout(150); lg = await take();
+await p.mouse.click(1250, 850); await p.mouse.dblclick(1050, 720); await p.waitForTimeout(250); const silent = await take();
+ok('turning sounds off plays the switch-off and then everything is silent', lg === 'switchOff' && silent === '' && await ev(() => localStorage.getItem('space.sounds') === 'off'), lg + ' / ' + silent);
+await ev(() => { localStorage.removeItem('space.sounds'); localStorage.removeItem('space.sounds.vol'); });
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await b.close(); printed = true;
 for (const r of res) console.log(r[0], r[1], r[2] ? '— ' + r[2] : '');

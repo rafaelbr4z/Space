@@ -1148,3 +1148,17 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 .tool.draggable:hover i,.tool.draggable:hover span{translate:5px 0}
 .tool.draggable:hover i{transform:translate3d(0,-1px,0) rotate(-2.25deg);filter:drop-shadow(-3px 2px 4px rgba(0,0,0,.28));transition:translate .12s ease-in-out,transform .3s cubic-bezier(.34,1.8,.5,1),filter .12s ease-in-out}
 @media (prefers-reduced-motion:reduce){.tool.draggable:hover i,.tool.draggable:hover span{translate:none;transform:none}}
+
+/* ---- Configurador de sons na barra de cima ---- */
+.hbtn.dim{color:var(--ink-3)}
+.pop.sndpop{width:232px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.pop.sndpop .sr,.pop.sndpop .sv{display:flex;align-items:center;gap:10px;font-size:13px}
+.pop.sndpop .lb{flex:1;color:var(--ink)}
+.pop.sndpop .sv .lb{flex:none;width:54px;color:var(--ink-2)}
+.pop.sndpop .sv.off{opacity:.4}
+.pop.sndpop .pv{width:36px;text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:12px}
+.pop.sndpop input[type=range]{flex:1;min-width:0;height:18px;accent-color:var(--accent);margin:0}
+.pop.sndpop .sw{flex:none;width:36px;min-width:36px;height:22px;padding:0;border-radius:11px;background:var(--card-2);box-shadow:inset 0 0 0 .5px var(--glass-line);position:relative;transition:background .15s}
+.pop.sndpop .sw i{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.pop.sndpop .sw.on{background:var(--accent)}
+.pop.sndpop .sw.on i{transform:translateX(14px)}
