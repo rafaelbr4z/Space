@@ -26,10 +26,11 @@ function openProfile(){ const p=prof()||{}, s=profStats(); const cell=(v,l)=>`<d
   <div class="prl"><span>To-dos done</span><b>${s.done} of ${s.todo}</b></div>
   <div class="prb"><button data-pa="edit">Edit profile</button><button data-pa="ext">Browser extension</button></div>
   <div class="prs"><h3>Backup</h3><p>${n} items are stored on this device. Goat Space also keeps automatic versions: one a day and the last two hours.</p>
-  <button data-pa="export">Export backup</button><button data-pa="import">Import a file</button><button data-pa="versions">Restore a version…</button><button data-pa="wipe" class="dz">Reset Goat Space…</button></div>`, 'profpop');
+  <p class="fbl">${fbLine()}</p>
+  <button data-pa="export">Export backup</button><button data-pa="import">Import a file</button><button data-pa="versions">Restore a version…</button>${window.__TAURI__?.fs?'<button data-pa="fbdir">Show the backup folder</button>':''}<button data-pa="wipe" class="dz">Reset Goat Space…</button></div>`, 'profpop');
   const r=$('#me').getBoundingClientRect(); el.style.left=Math.max(12, Math.min(innerWidth-el.offsetWidth-12, r.right-el.offsetWidth))+'px'; el.style.top=(r.bottom+10)+'px';
   el.onclick=ev=>{ const b=ev.target.closest('[data-pa]'); if(!b) return; const k=b.dataset.pa; closePop();
-    if(k==='edit') openWelcome(true); else if(k==='ext') openCaptureSetup(false); else if(k==='export') exportAll(); else if(k==='import') $('#jsonpick').click(); else if(k==='wipe') legacyExportModal(true); else openVersions(); }; }
+    if(k==='edit') openWelcome(true); else if(k==='ext') openCaptureSetup(false); else if(k==='export') exportAll(); else if(k==='import') $('#jsonpick').click(); else if(k==='wipe') legacyExportModal(true); else if(k==='fbdir') fbReveal(); else openVersions(); }; }
 { const b=$('#me'); if(b){ b.addEventListener('pointerdown',ev=>ev.stopPropagation()); b.addEventListener('click',ev=>{ ev.stopPropagation(); if(document.querySelector('.pop.profpop')) closePop(); else openProfile(); }); } }
 /* a tela de boas-vindas aparece uma vez; em teste automatizado (navigator.webdriver) só quando chamada */
 setTimeout(()=>{ profPaint(); if(!prof() && !navigator.webdriver && !S.present) openWelcome(false); }, 900);

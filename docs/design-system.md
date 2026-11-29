@@ -43,7 +43,7 @@ Três templates na galeria (*Goat Space*) e no seletor do canto: Moodboard, Stor
 
 ## Espaço (29/11): nada apertado
 Escala 4 · 8 · 12 · 16 · 20 · 24 · 32, em `--sp-1` a `--sp-8` no fim do `style.css`, mais `--row-h: 36px`. Em painéis e popovers: 20px de margem interna; 20px entre blocos (com fio quando muda de assunto); 8px do título de seção ao conteúdo; 12px do texto aos botões; botões de ação empilhados, largura inteira, 36px de altura e 8px entre eles (nunca três na mesma linha); linhas de menu com 36px; ação perigosa por último, separada, vermelha e sem fundo. Janelas de instrução: 32px de margem.
-- **Perfil** (`.pop.profpop`, 320px): abre pela bolinha `#me` (28px, última à direita na barra). Números, *Edit profile* e *Browser extension* lado a lado, e a seção Backup com os botões empilhados. A lixeira não aparece no perfil.
+- **Perfil** (`.pop.profpop`, 320px): abre pela bolinha `#me` (28px, última à direita na barra). Números, *Edit profile* e *Browser extension* lado a lado, e a seção Backup: duas linhas de texto (o que está guardado; onde e quando foi o último arquivo de backup) e os botões empilhados, com *Show the backup folder* antes do *Reset*. A lixeira não aparece no perfil.
 - **Exportar** (`.pop.xpop`, 304px): seções com 16px em cima e embaixo, linhas de 36px; termina em Share.
 
 ## Tarefas: label e lembrete (29/11)

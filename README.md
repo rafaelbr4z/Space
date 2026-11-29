@@ -30,7 +30,8 @@ No Windows: rode o instalador `Space_x.y.z_x64-setup.exe`. Se o SmartScreen avis
 | Buscar | ⌘F — busca em todos os quadros e filtra o quadro atual |
 | Navegar | duplo clique abre um quadro; ⌘[ e ⌘] voltam e avançam; ⌘U sobe |
 | Apresentar | ícone de apresentação no topo (ou ⌘⌥P) |
-| Exportar | ícone de download no topo: PDF, PNG, Word, Markdown, texto, ZIP de arquivos e backup |
+| Exportar | ícone de download no topo: PDF, PNG, Word, Markdown, texto, ZIP de arquivos e compartilhar o quadro por arquivo |
+| Backup | bolinha do perfil no canto direito: exportar, importar, voltar uma versão. O app de desktop também grava sozinho um arquivo por dia em *Documentos › Goat Space Backups* (cinco últimos) |
 | Atalhos | tecla `/` ou o ícone de ajuda |
 
 ## Desenvolver

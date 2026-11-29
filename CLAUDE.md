@@ -16,12 +16,12 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, push.mjs, share.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, push.mjs, share.mjs, filebackup.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
 ## Cuidados
-- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js`, `mapcard.js`, `capture.js`, `remind.js` e `share.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
+- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js`, `mapcard.js`, `capture.js`, `remind.js`, `share.js` e `filebackup.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
 - Nunca escreva `while(e){ e=S.els[e.parentId] }` sem guarda: um laço de pais nos dados trava o app inteiro (aconteceu em 28/11). Use `boardChain` ou um contador/Set.
 - Antes de trocar o nó de um cartão, o campo em edição precisa ser salvo: `render()`/`refreshEl()` já chamam `flushEdit()`. Se trocar nós por outro caminho (`replaceWith`, `innerHTML`), chame também.
 - Atalho de quadro é `type:'alias'` com `content.linkTo`. Onde o código pergunta "é quadro?" para desenhar, abrir, soltar ou contar, use `isBoardish(e)`/`boardEnter(e)`/`physId(id)`; onde varre filhos (copiar, apagar, exportar), **não** siga `linkTo` (vira laço).
@@ -35,6 +35,7 @@ npx tauri dev | npx tauri build
 - Empurrar vizinhos (`parity.js`, bloco 2): quem mede é um `ResizeObserver` de caixa de conteúdo (mudar `padding` do cartão não dispara; mude algo dentro dele). `colQuiet()` cala as medições do próximo desenho (desfazer/refazer). Cartão que nasce e deve empurrar o que encontrou: `colInserts.add(id)` antes do `render()`.
 - Ícone novo: além de `src/icons_heroicons.py`, a chave precisa entrar no `MAP` do `build.py`, senão `ICONS.<nome>` sai `undefined` sem erro.
 - Lembretes (`src/remind.js`): `content.remind` + `content.reminded` na tarefa; `remFix(c)` depois de qualquer mudança de data ou lembrete. Tarefas não têm nó próprio com `data-id`: para redesenhar os chips use `dueRowSync(tid)`, não `refreshEl`.
+- Backup em arquivo (`src/filebackup.js`): só no app de desktop, uma vez por dia, em `Documentos/Goat Space Backups` (cinco últimos). O estado fica em `S.meta.fileBackup`. Não mude o nome da pasta nem o formato do nome do arquivo: a limpeza dos antigos só apaga o que casa com `goat-space-AAAA-MM-DD.json`. Precisa das permissões `fs:allow-mkdir`, `fs:allow-read-dir` e `fs:allow-remove` (capabilities).
 - Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza.
 - `S.els` tem elementos que não são cartões (`qnroot`, `labeldef`, `parentId:null`): filtre por tipo/seção ao varrer tudo.
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.

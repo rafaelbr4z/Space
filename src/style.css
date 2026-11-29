@@ -1354,3 +1354,5 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 /* espaço de imagem dos templates: tem a proporção do quadro que vai entrar ali */
 .el.image .ph.tph{height:auto;display:grid;place-content:center;justify-items:center;gap:var(--sp-2);text-align:center;padding:var(--sp-3);background:var(--control);border:0;color:var(--text-2);font-size:12px}
 .el.image .ph.tph svg{width:22px;height:22px;opacity:.7}
+
+.profpop .prs p.fbl{margin:0 0 var(--sp-1)}
