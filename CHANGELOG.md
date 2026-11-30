@@ -1,6 +1,8 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+
+## v0.9.11 — 2026-11-30
 - **Zoom nítido.** Acima de 100% o quadro ficava borrado no app instalado (visto no Mac do Braz em 300%, monitor 4K): o app guardava o quadro como uma imagem pronta e só esticava. Agora, acima de 100%, o quadro é desenhado no tamanho real do zoom. Até 100% nada muda.
 - **First steps.** Lista de primeiros passos para quem abre o app pela primeira vez: arrastar um quadro, dar nome, abrir, pôr uma nota, imagem ou link, e ver os atalhos. Cada passo se marca sozinho quando a pessoa faz a ação, um anel azul mostra onde é, e a tela não fica travada. Aparece depois das boas-vindas, fecha no X e volta pela janela de atalhos (**?** > *Show first steps*). A ordem segue o tutorial do Milanote.
 
