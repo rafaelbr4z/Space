@@ -2,6 +2,15 @@
 
 ## Próxima versão (feat-space-braz)
 
+### Importar do Milanote (primeira etapa)
+- **Import a file** (no perfil) agora também aceita o arquivo `milanote-home.json`, tirado da conta do Milanote do Braz. Antes de mudar qualquer coisa, uma janela mostra o que vai entrar: quantos quadros, itens, imagens, arquivos e vídeos.
+- Entram no lugar em que estavam: quadros e subquadros, colunas com a ordem de dentro, notas com negrito, títulos, listas e links, imagens com legenda, links com a imagem de prévia, arquivos de áudio e vídeo, listas de tarefas, linhas (presas aos cartões), amostras de cor, comentários (com todas as respostas), documentos, a tabela e os desenhos. Conferido contra o Milanote aberto: posição e largura batem em todos os cartões medidos.
+- **Por enquanto a mídia continua no Milanote**: imagens aparecem e vídeos e áudios tocam pelo endereço original, sem ocupar espaço no computador. A cópia para o computador já está pronta e testada (fila de 4 por vez, com barra de progresso), mas fica desligada até o backup gravar a mídia em arquivos separados, senão o backup diário não aguentaria os gigas.
+- Importar o mesmo arquivo de novo não duplica nada. O que já existe no Home fica onde está; o que vem do Milanote entra à direita.
+- Ficam de fora: itens vazios, ícones da biblioteca do Milanote nos quadros (o quadro usa a própria imagem ou a letra) e atalhos para quadros de outras pessoas (entram como atalho sem destino).
+- Teste novo: `test/mnimport.mjs` (38 verificações, com dados inventados).
+
+
 ## v0.9.11 — 2026-11-30
 - **Zoom nítido.** Acima de 100% o quadro ficava borrado no app instalado (visto no Mac do Braz em 300%, monitor 4K): o app guardava o quadro como uma imagem pronta e só esticava. Agora, acima de 100%, o quadro é desenhado no tamanho real do zoom. Até 100% nada muda.
 - **First steps.** Lista de primeiros passos para quem abre o app pela primeira vez: arrastar um quadro, dar nome, abrir, pôr uma nota, imagem ou link, e ver os atalhos. Cada passo se marca sozinho quando a pessoa faz a ação, um anel azul mostra onde é, e a tela não fica travada. Aparece depois das boas-vindas, fecha no X e volta pela janela de atalhos (**?** > *Show first steps*). A ordem segue o tutorial do Milanote.

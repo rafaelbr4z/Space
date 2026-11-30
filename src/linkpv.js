@@ -153,7 +153,7 @@ async function lpvLocalizeImage(id){ if(!lpvCan()) return; const e=S.els[id]; if
 // ao abrir: completa as prévias que faltam (links antigos, colados sem internet, falhas antigas)
 function lpvBackfill(){ if(!lpvCan()) return; Object.values(S.els).forEach(e=>{ if(e.trashed) return;
   if(e.type==='link' && e.content.url && /^https?:/i.test(e.content.url)) lpvEnqueue(e.id,false);
-  else if(e.type==='image' && e.content.url && !e.content.blobId) lpvLocalizeImage(e.id); }); }
+  }); mnqStart(); /* imagens por endereço, capas, prévias e arquivos importados: fila de 4 por vez (mnimport.js) */ }
 
 // trocar o endereço apaga a imagem baixada do endereço antigo e busca de novo
 function setLink(e, url, title){ if(e.content.url!==url){ e.content.pvBlob=null; } e.content.url=url; e.content.title=title||e.content.title||''; e.content.preview=url?basePreview(url):null; if(url) fetchPreview(e); }

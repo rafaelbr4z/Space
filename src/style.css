@@ -1395,3 +1395,13 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 @media (prefers-reduced-motion:reduce){#fsteps{animation:none}.fst-hint{animation:none}}
 @media (max-width:700px){#fsteps{left:12px;right:12px;width:auto;bottom:76px}}
 .hver .hvb{display:flex;align-items:center;gap:var(--sp-2)}
+
+/* ---- importar do Milanote: resumo e barra de progresso da mídia ---- */
+.caphave.mnsum{display:block}
+.mnsum p b{display:inline;font-weight:600;color:var(--ink)}
+.mnsum p{margin:0 0 var(--sp-2);line-height:1.45}
+.mnsum p:last-child{margin-bottom:0}
+.mnsum .mnsk{color:var(--ink-2);font-size:12px}
+#mnq{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:60;min-width:230px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.14);font-size:12px;color:var(--ink);overflow:hidden;pointer-events:none}
+#mnq i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);transition:width .3s}
+#mnq span{position:relative}
