@@ -16,12 +16,12 @@ Rafael Braz, motion designer. Não programa. Fale com ele em **português do Bra
 ```bash
 python3 build.py              # sempre depois de editar src/
 node --check test/check.js    # sintaxe do JS montado
-node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, push.mjs, share.mjs, filebackup.mjs, todoenter.mjs, reconnect.mjs, textsel.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
+node test/round2.mjs          # e test/parity.mjs, linkpv.mjs, imageview.mjs, moveboard.mjs, loops.mjs, place.mjs, labels.mjs, alias.mjs, due.mjs, hover.mjs, arrange.mjs, templates.mjs, extras.mjs, capture.mjs, extension.mjs, remind.mjs, push.mjs, share.mjs, filebackup.mjs, todoenter.mjs, reconnect.mjs, textsel.mjs, zoomsharp.mjs, firststeps.mjs, updater.mjs, stress2.mjs, tour.mjs, new.mjs
 npx tauri dev | npx tauri build
 ```
 
 ## Cuidados
-- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js`, `mapcard.js`, `capture.js`, `remind.js`, `share.js` e `filebackup.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
+- `app.js`, `parity.js`, `parity2.js`, `desktop.js`, `linkpv.js`, `imageview.js`, `moveboard.js`, `place.js`, `labels.js`, `alias.js`, `due.js`, `arrange.js`, `templates.js`, `backup.js`, `profile.js`, `mapcard.js`, `capture.js`, `remind.js`, `share.js`, `filebackup.js` e `guide.js` viram **um escopo só** (IIFE). Antes de criar função ou constante, procure o nome no `test/check.js` montado — nomes repetidos quebram o app inteiro (`Identifier has already been declared`).
 - Nunca escreva `while(e){ e=S.els[e.parentId] }` sem guarda: um laço de pais nos dados trava o app inteiro (aconteceu em 28/11). Use `boardChain` ou um contador/Set.
 - Antes de trocar o nó de um cartão, o campo em edição precisa ser salvo: `render()`/`refreshEl()` já chamam `flushEdit()`. Se trocar nós por outro caminho (`replaceWith`, `innerHTML`), chame também.
 - Atalho de quadro é `type:'alias'` com `content.linkTo`. Onde o código pergunta "é quadro?" para desenhar, abrir, soltar ou contar, use `isBoardish(e)`/`boardEnter(e)`/`physId(id)`; onde varre filhos (copiar, apagar, exportar), **não** siga `linkTo` (vira laço).
@@ -39,6 +39,8 @@ npx tauri dev | npx tauri build
 - Sons de interface foram feitos e removidos em 28/11 a pedido do Braz ("não faz falta"). Não reintroduza. A única exceção, pedida por ele em 29/11, é o som da notificação do sistema quando algo chega pela extensão (`capNotify` em `capture.js`).
 - **O app instalado roda em WebKit, os testes em Chromium.** Diferença que já causou defeito (v0.9.8): no WebKit um campo que saiu da página deixa de ser `isContentEditable`. Tratador de tecla que resolve a tecla e chama `render()` precisa de `ev.stopPropagation()`, senão a tecla segue para o atalho geral como se ninguém estivesse digitando. `test/todoenter.mjs` faz o Chromium se comportar igual. Mudança em teclado/foco: conferir também no app real (Xvfb + xdotool).
 - `user-select` no CSS vai **sempre em par** com `-webkit-user-select` (o WebKit do app instalado só entende a forma com prefixo em várias versões do macOS; `test/textsel.mjs` cobra). `selGuard` em `app.js` mantém a seleção de texto dentro do campo em edição.
+- Zoom: `applyView()` liga `will-change:transform` no `#world` só até 100%. Acima disso a camada tem de sair, senão o WebKit do app instalado pinta em 100% e estica (texto borrado). Não ponha `will-change`, `translateZ` ou `translate3d` no `#world` nem nos cartões.
+- First steps (`src/guide.js`): estado em `S.meta.firstSteps`; os passos se marcam em `fstCheck()` (roda depois de `save()` e `openBoard()`); o anel é a classe `.fst-hint`. Começa em `fstStart()` (depois das boas-vindas) e volta pelo botão *Show first steps* da janela de atalhos. Não trava a tela, de propósito.
 - Extensões já vistas ficam em `localStorage['goat-ext']` (fora do documento, para sobreviver ao Reset); `capKnown()` diz quais ainda não estão conectadas a este Space.
 - `S.els` tem elementos que não são cartões (`qnroot`, `labeldef`, `parentId:null`): filtre por tipo/seção ao varrer tudo.
 - `commit()` antes de qualquer mudança em `S.els` (desfazer). `save()` depois.

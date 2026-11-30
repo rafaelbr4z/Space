@@ -1371,3 +1371,27 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 /* Arrastar a partir de um espaço vazio do quadro não pode começar uma seleção de texto (era assim que o quadro inteiro ficava azul):
    o fundo do quadro e o Unsorted não são selecionáveis; os campos de texto continuam, pelas regras deles. */
 #stage,#inbox{-webkit-user-select:none;user-select:none}
+
+/* First steps: painel pequeno no canto de baixo, ao lado da barra (src/guide.js) */
+#fsteps{position:absolute;left:92px;bottom:14px;width:300px;z-index:6;padding:var(--sp-4) var(--sp-4) var(--sp-3);border-radius:18px;background:var(--glass-strong);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);box-shadow:0 0 0 .5px var(--glass-line),0 14px 36px rgba(0,0,0,.22);color:var(--ink);-webkit-user-select:none;user-select:none;animation:fstin .36s cubic-bezier(.19,1,.22,1)}
+@keyframes fstin{from{opacity:0;transform:translateY(8px)}}
+#app.present #fsteps,body.docmode #fsteps{display:none}
+#fsteps header{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+#fsteps header b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+#fsteps .fsn{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+#fsteps .fsx{margin-left:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}#fsteps .fsx:hover{background:var(--card-2);color:var(--ink)}#fsteps .fsx svg{width:14px;height:14px}
+#fsteps ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#fsteps li{display:flex;align-items:flex-start;gap:10px;padding:7px 8px;border-radius:10px;color:var(--ink-2)}
+#fsteps li i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink-3);display:grid;place-items:center}
+#fsteps li b{display:block;font-size:13px;font-weight:500;line-height:1.45}
+#fsteps li em{display:block;margin-top:3px;font-style:normal;font-size:12.5px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+#fsteps li.cur{background:var(--card-2);color:var(--ink)}#fsteps li.cur b{font-weight:600}#fsteps li.cur i{box-shadow:inset 0 0 0 1.5px var(--accent)}
+#fsteps li.done i{background:var(--ok);box-shadow:none;color:#fff}#fsteps li.done i svg{width:12px;height:12px;stroke-width:2.4}#fsteps li.done b{text-decoration:line-through;text-decoration-color:var(--ink-3)}
+#fsteps.alldone p{margin:0 0 var(--sp-4);font-size:13px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+#fsteps .fsdone{width:100%;height:var(--row-h);justify-content:center;background:var(--action,var(--accent));color:var(--on-action,#fff);border-radius:var(--r-pill)}
+/* o anel que mostra onde é o passo atual */
+.fst-hint{outline:2px solid var(--accent);outline-offset:3px;animation:fsthint 1.8s ease-in-out infinite}
+@keyframes fsthint{50%{outline-offset:7px;outline-color:color-mix(in srgb,var(--accent) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){#fsteps{animation:none}.fst-hint{animation:none}}
+@media (max-width:700px){#fsteps{left:12px;right:12px;width:auto;bottom:76px}}
+.hver .hvb{display:flex;align-items:center;gap:var(--sp-2)}

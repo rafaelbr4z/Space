@@ -60,7 +60,9 @@ function afterRestore(){ if(!alive(S.els[S.cur])) S.cur=S.root; S.sel.forEach(id
 /* ============ viewport ============ */
 const stage=$('#stage'), world=$('#world');
 function view(){ return S.view[S.cur] ||= {x:80,y:60,z:1}; }
-function applyView(){ const v=view(); const z=v.z*S.ui; world.style.transform=`translate(${v.x}px,${v.y}px) scale(${z})`; stage.style.setProperty('--gx',v.x+'px'); stage.style.setProperty('--gy',v.y+'px'); stage.style.setProperty('--gs',(20*z)+'px'); $('#zpct').textContent=Math.round(v.z*100)+'%'; }
+/* Acima de 100% o quadro não pode ficar numa camada guardada: o WebKit do app instalado pinta essa camada no tamanho normal
+   e depois estica, e o texto fica borrado (visto no Mac do Braz em 300%, monitor 4K). Até 100% a camada continua, que é o que deixa o arrastar leve. */
+function applyView(){ const v=view(); const z=v.z*S.ui; world.style.willChange=z>1?'auto':'transform'; world.style.transform=`translate(${v.x}px,${v.y}px) scale(${z})`; stage.style.setProperty('--gx',v.x+'px'); stage.style.setProperty('--gy',v.y+'px'); stage.style.setProperty('--gs',(20*z)+'px'); $('#zpct').textContent=Math.round(v.z*100)+'%'; }
 function toWorld(cx,cy){ const r=stage.getBoundingClientRect(); const v=view(); const z=v.z*S.ui; return {x:(cx-r.left-v.x)/z, y:(cy-r.top-v.y)/z}; }
 function zoomAt(f, cx, cy){ const v=view(); const r=stage.getBoundingClientRect(); const px=cx!=null?cx-r.left:r.width/2, py=cy!=null?cy-r.top:r.height/2; const nz=clamp(v.z*f,.1,3); const z0=v.z*S.ui; const wx=(px-v.x)/z0, wy=(py-v.y)/z0; v.z=nz; v.x=px-wx*nz*S.ui; v.y=py-wy*nz*S.ui; applyView(); save(); }
 function elRect(e){ const n=nodesFor(e.id)[0]; if(isLine(e)){ const a=linePt(e,'a'), b=linePt(e,'b'); return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)||1,h:Math.abs(a.y-b.y)||1}; } return {x:e.x,y:e.y,w:n?n.offsetWidth:(e.w||typeWidth(e.type)),h:n?n.offsetHeight:120}; }

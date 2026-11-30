@@ -1,6 +1,8 @@
 # Changelog
 
 ## Próxima versão (feat-space-braz)
+- **Zoom nítido.** Acima de 100% o quadro ficava borrado no app instalado (visto no Mac do Braz em 300%, monitor 4K): o app guardava o quadro como uma imagem pronta e só esticava. Agora, acima de 100%, o quadro é desenhado no tamanho real do zoom. Até 100% nada muda.
+- **First steps.** Lista de primeiros passos para quem abre o app pela primeira vez: arrastar um quadro, dar nome, abrir, pôr uma nota, imagem ou link, e ver os atalhos. Cada passo se marca sozinho quando a pessoa faz a ação, um anel azul mostra onde é, e a tela não fica travada. Aparece depois das boas-vindas, fecha no X e volta pela janela de atalhos (**?** > *Show first steps*). A ordem segue o tutorial do Milanote.
 
 ## v0.9.10 — 2026-11-29
 - **Arrastar no quadro não pinta mais tudo de azul.** No app instalado, clicar num espaço vazio e arrastar por cima de um cartão criava uma seleção de texto que cobria o quadro inteiro, como se vários cartões estivessem selecionados. Três correções: o fundo do quadro não começa mais seleção de texto; o texto dos cartões deixa de ser selecionável no motor do app instalado (faltava a forma `-webkit-` da regra); e uma trava devolve qualquer seleção de texto para dentro do campo que está sendo editado, ou a desfaz se nada estiver em edição.
