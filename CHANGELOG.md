@@ -2,6 +2,8 @@
 
 ## Próxima versão (feat-space-braz)
 
+## v0.9.13 — 2026-11-30
+
 ### Pasta de mídia (pedido do Braz em 30/11: guardar imagens, vídeos e áudios sem gastar o disco interno)
 - No perfil, seção **Media folder**: *Choose a media folder…*. Pode ser um HD ou SSD externo, o Google Drive ou qualquer pasta. O app cria dentro dela a pasta `Goat Space`, com `media` (os arquivos) e `backups`.
 - Com a pasta escolhida, imagens, áudios, vídeos e arquivos passam a morar nela como arquivos normais. Dentro do app ficam só os quadros e uma miniatura leve de cada imagem. O que já estava no app é levado para a pasta; o que entra depois já nasce nela.
