@@ -26,6 +26,7 @@ npx tauri dev | npx tauri build
 - Antes de trocar o nó de um cartão, o campo em edição precisa ser salvo: `render()`/`refreshEl()` já chamam `flushEdit()`. Se trocar nós por outro caminho (`replaceWith`, `innerHTML`), chame também.
 - Atalho de quadro é `type:'alias'` com `content.linkTo`. Onde o código pergunta "é quadro?" para desenhar, abrir, soltar ou contar, use `isBoardish(e)`/`boardEnter(e)`/`physId(id)`; onde varre filhos (copiar, apagar, exportar), **não** siga `linkTo` (vira laço).
 - A tela de boas-vindas não abre sozinha quando `navigator.webdriver` é verdadeiro (testes); chame `window.__spaceProf.welcome()`.
+- No comparativo (`docs/rea-report.html`), **Templates conta como igual** por decisão do Braz em 30/11; os demais templates entram aos poucos. Placar: 47 de 51.
 - Templates à vista são só os de `TPL_PICKS` em `app.js` (Moodboard, Storyboard, Project plan; decisão do Braz em 29/11: qualidade em vez de quantidade). A galeria grande continua no código atrás de `window.__spaceTpl.full(true)`, só para teste. Template novo: sem sobreposição, 20px de respiro, diferente dos outros (`test/curated.mjs`).
 - Templates da galeria antiga são gerados por nome em `templates.js` (`tgBuild`): estrutura própria em `TX`, senão cai num arquétipo (moodboard, brief, plano, storyboard, mapa…). Categoria/nome novo: só acrescentar em `TPL_CATS`.
 - Chaves `snap:…` na loja `doc` do IndexedDB são as versões automáticas; `main` é o documento.
