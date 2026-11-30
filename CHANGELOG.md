@@ -2,6 +2,8 @@
 
 ## Próxima versão (feat-space-braz)
 
+## v0.9.14 — 2026-11-30
+
 ### Vídeos na pasta de mídia e Lixeira dos arquivos
 - **Vídeos do Milanote vão para a pasta**: com a pasta de mídia conectada, os vídeos importados (e arquivos acima de 8 MB) são baixados em pedaços direto para o arquivo, sem passar pela memória, e passam a tocar do disco. Download que vem incompleto é descartado e contado na barra como falha, sem deixar resto na pasta.
 - **Apagou o cartão, o arquivo sai da pasta de mídia** (pedido do Braz em 30/11): quando um cartão vai para a Lixeira do app, o arquivo dele sai de `media` e vai para `trash`, dentro da mesma pasta `Goat Space`. Vale também para o que está dentro de um quadro apagado. Restaurar o cartão (ou desfazer) traz o arquivo de volta. Esvaziar a Lixeira apaga o arquivo de vez.
