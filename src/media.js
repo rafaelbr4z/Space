@@ -79,6 +79,33 @@ async function mfDownload(id, url, type, want, ext){ const T=window.__TAURI__; c
   try{ await T.fs.rename(part, path); }catch(e){ await T.fs.copyFile(part, path); try{ await T.fs.remove(part); }catch(_){} }
   const ptr={file, type:type||'', size:n}; await mfRawPut(id, ptr); if(MF.ptrs) MF.ptrs[id]=ptr; delete S.blobUrls[id]; return ptr; }
 
+/* ---- vídeo em repouso é uma imagem (pôster) com botão de tocar; o <video> só existe enquanto toca ----
+   Motivo: no WebKit do app instalado, um <video> dentro do quadro vira camada de composição e todo o quadro passa a ser
+   pintado em 100% e esticado no zoom (texto e imagens borrados acima de 100%). O pôster fica em 'th-<blobId>'. */
+const VPOST={};
+function vposterGrab(src){ return new Promise(res=>{ const v=document.createElement('video'); let done=false; const fin=b=>{ if(done) return; done=true; try{ v.removeAttribute('src'); v.load(); }catch(e){} res(b); };
+  v.muted=true; v.preload='auto'; v.playsInline=true; if(!/^blob:/.test(src)) v.crossOrigin='anonymous';
+  v.onloadeddata=()=>{ try{ v.currentTime=Math.min(0.5,(v.duration||1)/2); }catch(e){ fin(null); } };
+  v.onseeked=()=>{ try{ const w=v.videoWidth, h=v.videoHeight; if(!w||!h) return fin(null); const s=Math.min(1,960/w); const cv=document.createElement('canvas'); cv.width=Math.round(w*s); cv.height=Math.round(h*s); cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height); cv.toBlob(b=>fin(b),'image/jpeg',0.82); }catch(e){ fin(null); } };
+  v.onerror=()=>fin(null); setTimeout(()=>fin(null),8000); v.src=src; }); }
+function vposterUrl(e){ const c=e.content, bid=c.blobId; const key=bid||('r:'+(c.poster||c.remote||e.id)); if(VPOST[key]) return VPOST[key];
+  return VPOST[key]=(async()=>{ try{
+    if(bid){ const th=await mfRawGet('th-'+bid); if(th instanceof Blob) return URL.createObjectURL(th); }
+    if(c.poster && !bid) return c.poster;   // ainda toca do endereço de origem: o pôster também vem de lá
+    let blob=null; if(c.poster && lpvCan()){ const im=await lpvImage(c.poster, 960); if(im) blob=im.blob; }
+    if(!blob){ const src=bid?await blobUrl(bid):c.remote; if(src) blob=await vposterGrab(src); }
+    if(blob && bid) await mfRawPut('th-'+bid, blob);
+    return blob?URL.createObjectURL(blob):(c.poster||null);
+  }catch(err){ return c.poster||null; } })(); }
+function vposterWire(n,e){ const c=e.content, vp=n.querySelector('.vp'); if(!vp) return; const img=vp.querySelector('.vpi'); vp.style.aspectRatio=(c.pw&&c.ph)?`${c.pw}/${c.ph}`:'16/9';
+  img.onload=()=>{ if(img.naturalWidth && img.naturalHeight && !(c.pw&&c.ph)) vp.style.aspectRatio=`${img.naturalWidth}/${img.naturalHeight}`; }; img.onerror=()=>{ img.removeAttribute('src'); };
+  vposterUrl(e).then(u=>{ if(u && img.isConnected) img.src=u; });
+  vp.querySelector('.play').onclick=ev=>{ ev.stopPropagation(); vposterPlay(n,e); }; }
+async function vposterPlay(n,e){ const c=e.content, vp=n.querySelector('.vp'); if(!vp) return; const u=await blobUrl(c.blobId); const src=u||c.remote; if(!src) return toast('This video is not available right now');
+  const v=document.createElement('video'); v.controls=true; v.autoplay=true; v.playsInline=true; v.loop=!!c.loop; v.style.aspectRatio=vp.style.aspectRatio; v.src=src; vp.replaceWith(v); v.play().catch(()=>{}); }
+/* ao mudar o zoom acima de 100%, vídeo parado volta a ser pôster (para o quadro ficar nítido) */
+function vposterRest(){ world.querySelectorAll('.el.file video').forEach(v=>{ if(!v.paused && !v.ended) return; const el=v.closest('.el'); const e=el&&S.els[el.dataset.id]; if(e && !e.content.autoplay) refreshEl(e.id); }); }
+
 /* escolher (ou trocar) a pasta. Dentro da pasta escolhida o app cria "Goat Space", a não ser que ela já seja uma. */
 async function mfPick(){ const T=window.__TAURI__; if(!mfCan()) return toast('The media folder is part of the desktop app'); let dir; try{ dir=await T.dialog.open({directory:true, multiple:false, title:'Choose where Goat Space keeps images, video and audio'}); }catch(e){ dir=null; } if(!dir || typeof dir!=='string') return;
   let base=dir; try{ const names=(await T.fs.readDir(dir)).map(x=>x.name); const isOne=names.includes(MF.SUB) || /(^|[\\/])Goat Space$/.test(dir); if(!isOne) base=await T.path.join(dir, MF.NAME); await T.fs.mkdir(base,{recursive:true}); }catch(e){ console.warn(e); return toast('Could not use that folder'); }

@@ -145,9 +145,9 @@ svg{width:1em;height:1em;flex:none}
 .el.link .pv.hide{display:none}
 .el.link .pvw{position:relative;background:#000}
 .el.link .pvw .emb{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
-.el.link .play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s,background .15s}
+.el.link .play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .15s}
 .el.link .play svg{width:26px;height:26px;margin-left:3px;fill:currentColor}
-.el.link .play:hover{transform:scale(1.08);background:var(--accent)}
+.el.link .play:hover{background:var(--accent)}
 .el.link .stop{position:absolute;left:8px;top:8px;width:26px;height:26px;border:0;border-radius:7px;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
 .el.link .stop svg{width:14px;height:14px}
 .el.link .lk{display:flex;gap:12px;padding:12px 14px;align-items:flex-start}
@@ -425,7 +425,7 @@ svg{width:1em;height:1em;flex:none}
 /* swatch: formatos */
 .el.swatch .svt{font-family:var(--mono);font-size:11px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* coluna colorida (tons do Milanote) */
-.el.column.tinted{--ink:#1d1d1f;--ink-3:rgba(0,0,0,.4)}
+.el.column.tinted > .ch,.el.column.tinted > .cn{--ink:#1d1d1f;--ink-3:rgba(0,0,0,.4)}   /* só o cabeçalho: os cartões de dentro mantêm as cores do tema */
 .el.column.tinted .ct,.el.column.tinted .cc,.el.column.tinted .cn{color:#1d1d1f}
 /* quick line (QuickLineCreationTool): círculo no canto superior direito */
 .ql{position:absolute;top:0;right:0;width:30px;height:30px;translate:15px -15px;display:grid;place-items:center;z-index:6;cursor:crosshair}
@@ -1409,3 +1409,12 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 /* ---- pasta de mídia fora do ar ---- */
 #mfoff{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.14)}
 #mfoff:hover{background:var(--card-2)}
+
+/* ---- vídeo em repouso: pôster + botão de tocar. Nada aqui pode criar camada de composição (backdrop-filter, filter,
+   will-change, transform animado): no WebKit do app instalado uma camada dentro do quadro deixa o zoom acima de 100% borrado ---- */
+.el.file .vp{position:relative;background:#000;overflow:hidden}
+.el.file .vp .vpi{display:block;width:100%;height:100%;object-fit:cover}
+.el.file .vp .vpi:not([src]){visibility:hidden}
+.el.file .vp .play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer}
+.el.file .vp .play svg{width:26px;height:26px;margin-left:3px;fill:currentColor}
+.el.file .vp .play:hover{background:var(--accent)}

@@ -53,6 +53,7 @@ const MOCK = () => { window.__LPV_CALLS = []; window.__LPV_PEAK = 0; let live = 
     return new Response('', { status: 404 }); }; };
 fs.writeFileSync('/tmp/mn-fixture.json', JSON.stringify(DUMP));
 const p = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.route(/media\.example\.test/, r => r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfz0AEAAUQAYB6mWxNAAAAAElFTkSuQmCC', 'base64') }));   // imagens por endereço (pôster, capa) carregam de verdade na tela
 await p.goto(url); await p.waitForTimeout(900); const ev = (f, a) => p.evaluate(f, a);
 
 // 1. conversão (pura)
@@ -118,8 +119,9 @@ ok('importing the same file again does not duplicate anything', st2.n === c.n &&
 
 // 3. na tela: quadro aberto, vídeo tocando do endereço com pôster, coluna na ordem
 await ev(() => window.__space.openBoard('mnB1')); await p.waitForTimeout(700);
-const scr = await ev(() => { const v = document.querySelector('.el[data-id="mnV1"] video'); const col = [...document.querySelectorAll('.el[data-id="mnCOL"] .items > .el')].map(n => n.dataset.id); const card = document.querySelector('.el[data-id="mnC1"]'); return { src: v?.getAttribute('src'), poster: v?.getAttribute('poster'), ar: v?.style.aspectRatio, pre: v?.preload, col, cardLeft: card.style.left, cardW: card.style.width, hasBg: card.classList.contains('has-bg'), tasks: [...document.querySelectorAll('.el[data-id="mnT1"] .task')].map(t => (t.querySelector('.tx')?.innerText.trim() || '') + (t.classList.contains('done') ? '✓' : '')), els: document.querySelectorAll('#world .el').length }; });
-ok('the video card plays from the web with its poster and shape', scr.src === M + 'take.mp4' && scr.poster === M + 'poster.png' && /960\s*\/\s*540/.test(scr.ar) && scr.pre === 'none', JSON.stringify(scr));
+const scr = await ev(async () => { const vc = document.querySelector('.el[data-id="mnV1"]'); const rest = { videos: document.querySelectorAll('#world video').length, img: vc.querySelector('.vp .vpi')?.getAttribute('src'), ar0: vc.querySelector('.vp')?.style.aspectRatio }; vc.querySelector('.vp .play').click(); await new Promise(r => setTimeout(r, 300)); const v = document.querySelector('.el[data-id="mnV1"] video'); const col = [...document.querySelectorAll('.el[data-id="mnCOL"] .items > .el')].map(n => n.dataset.id); const card = document.querySelector('.el[data-id="mnC1"]'); return { rest, src: v?.getAttribute('src'), ar: v?.style.aspectRatio, col, cardLeft: card.style.left, cardW: card.style.width, hasBg: card.classList.contains('has-bg'), tasks: [...document.querySelectorAll('.el[data-id="mnT1"] .task')].map(t => (t.querySelector('.tx')?.innerText.trim() || '') + (t.classList.contains('done') ? '✓' : '')), els: document.querySelectorAll('#world .el').length }; });
+ok('at rest the video card is its poster picture with a play button, not a video', scr.rest.videos === 0 && scr.rest.img === M + 'poster.png' && /960\s*\/\s*540/.test(scr.rest.ar0), JSON.stringify(scr.rest));
+ok('pressing play swaps in the video, playing from the web, same shape', scr.src === M + 'take.mp4' && /960\s*\/\s*540/.test(scr.ar), JSON.stringify(scr));
 ok('the board draws: card in place with its fill, column in order, tasks in order', scr.cardLeft === '500px' && scr.cardW === '190px' && scr.hasBg && scr.col.join(',') === 'mnK1,mnK2,mnK3' && scr.tasks.join('|') === 'first||second✓', JSON.stringify(scr));
 await p.keyboard.press('z'); await p.waitForTimeout(600); await p.screenshot({ path: 'test/mnimport-2.png' });
 await ev(() => { const u = document.querySelector('#undo'); for (let i = 0; i < 3; i++) u.click(); }); await p.waitForTimeout(400);
