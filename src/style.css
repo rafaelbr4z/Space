@@ -1405,3 +1405,7 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 #mnq{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:60;min-width:230px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.14);font-size:12px;color:var(--ink);overflow:hidden;pointer-events:none}
 #mnq i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);transition:width .3s}
 #mnq span{position:relative}
+
+/* ---- pasta de mídia fora do ar ---- */
+#mfoff{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+#mfoff:hover{background:var(--card-2)}

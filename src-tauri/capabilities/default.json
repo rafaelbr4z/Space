@@ -20,6 +20,11 @@
     "fs:allow-mkdir",
     "fs:allow-read-dir",
     "fs:allow-remove",
+    "dialog:allow-open",
+    "fs:allow-exists",
+    "fs:allow-read-file",
+    "fs:allow-copy-file",
+    "fs:allow-stat",
     {
       "identifier": "fs:scope",
       "allow": [

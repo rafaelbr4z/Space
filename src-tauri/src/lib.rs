@@ -55,8 +55,28 @@ pub fn run() {
                     });
                 });
             });
+            // pasta de mídia escolhida pelo usuário (pode ser um HD externo, fora de $HOME): a página avisa o caminho
+            // a cada abertura ('media-allow') e a pasta entra no escopo de arquivos e no protocolo asset, só ela
+            let handle = app.handle().clone();
+            app.listen("media-allow", move |ev| {
+                let dir: String = serde_json::from_str(ev.payload()).unwrap_or_default();
+                let res = media_allow(&handle, &dir);
+                let _ = handle.emit("media-allowed", serde_json::json!({ "dir": dir, "ok": res.is_ok(), "error": res.err() }));
+            });
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running Space");
+}
+
+/// Libera uma pasta (e o que há dentro) para leitura e escrita pela página e para o protocolo `asset`.
+fn media_allow(app: &tauri::AppHandle, dir: &str) -> Result<(), String> {
+    use tauri_plugin_fs::FsExt;
+    let p = std::path::PathBuf::from(dir);
+    if !p.is_absolute() || !p.is_dir() {
+        return Err("not a folder".into());
+    }
+    app.fs_scope().allow_directory(&p, true).map_err(|e| e.to_string())?;
+    app.asset_protocol_scope().allow_directory(&p, true).map_err(|e| e.to_string())?;
+    Ok(())
 }

@@ -2,6 +2,18 @@
 
 ## Próxima versão (feat-space-braz)
 
+### Pasta de mídia (pedido do Braz em 30/11: guardar imagens, vídeos e áudios sem gastar o disco interno)
+- No perfil, seção **Media folder**: *Choose a media folder…*. Pode ser um HD ou SSD externo, o Google Drive ou qualquer pasta. O app cria dentro dela a pasta `Goat Space`, com `media` (os arquivos) e `backups`.
+- Com a pasta escolhida, imagens, áudios, vídeos e arquivos passam a morar nela como arquivos normais. Dentro do app ficam só os quadros e uma miniatura leve de cada imagem. O que já estava no app é levado para a pasta; o que entra depois já nasce nela.
+- Na tela a mídia é lida direto do arquivo (vídeo e áudio tocam do disco, sem ir para a memória).
+- Pasta fora do ar (HD desligado): os quadros abrem com as miniaturas e um aviso no topo, com *Try again*. O que for adicionado nesse meio tempo fica no app e vai para a pasta quando ela voltar.
+- O backup diário vai para `backups` dentro da pasta e ficou leve: leva os quadros e as miniaturas, e só o nome dos arquivos de mídia (eles já estão na pasta). *Export backup* segue a mesma regra. Sem pasta escolhida, tudo continua como antes.
+- Trocar de pasta copia a mídia para a nova e deixa a antiga intacta.
+- Apagar um cartão de vez tira o arquivo da pasta, a não ser que outro cartão use a mesma mídia.
+- **Importação do Milanote**: com a pasta escolhida, as imagens, prévias de link, capas de quadro, áudios e arquivos importados são copiados do Milanote para a pasta, 4 por vez, com barra de progresso. Vídeos continuam tocando do Milanote (próxima etapa).
+- Por baixo: protocolo `asset` do Tauri ligado; o app libera só a pasta escolhida a cada abertura (`media-allow` em `lib.rs`). Conferido no app de verdade (Linux) que gravar, ler e mostrar um arquivo de uma pasta fora da pasta do usuário funciona.
+- Teste novo: `test/media.mjs` (21 verificações, com disco simulado).
+
 ## v0.9.12 — 2026-11-30
 
 ### Importar do Milanote (primeira etapa)

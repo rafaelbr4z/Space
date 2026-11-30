@@ -36,7 +36,7 @@ const fin = await ev(() => ({ files: Object.keys(window.__fs.files).sort().map(x
 ok('only the five most recent files are kept', JSON.stringify(fin.files) === JSON.stringify(['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17']) && fin.removed === 3, JSON.stringify(fin));
 // perfil
 await p.click('#me'); await p.waitForTimeout(300);
-const pf = await ev(() => ({ line: document.querySelector('.profpop .fbl')?.textContent, btns: [...document.querySelectorAll('.profpop .prs button')].map(x => x.textContent).join('|') }));
+const pf = await ev(() => ({ line: document.querySelector('.profpop .fbl:not(.mfl)')?.textContent, btns: [...document.querySelector('.profpop .prs:not(.prm)').querySelectorAll('button')].map(x => x.textContent).join('|') }));
 ok('the profile says where the file goes and when the last one was made', /once a day to Documents › Goat Space Backups/.test(pf.line) && /Last one: today at 09:00/.test(pf.line), pf.line);
 ok('and offers to show the folder', pf.btns === 'Export backup|Import a file|Restore a version…|Show the backup folder|Reset Goat Space…', pf.btns);
 await p.screenshot({ path: 'test/filebackup-profile.png', clip: { x: 1040, y: 0, width: 360, height: 800 } });
