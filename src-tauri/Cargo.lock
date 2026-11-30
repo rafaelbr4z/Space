@@ -3851,7 +3851,7 @@ dependencies = [
 
 [[package]]
 name = "space"
-version = "0.9.9"
+version = "0.9.10"
 dependencies = [
  "serde_json",
  "tauri",

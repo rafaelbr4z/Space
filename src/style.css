@@ -1368,3 +1368,6 @@ body.pres-locked .task .due.ph,.exporting .task .due.ph{display:none}
 /* O app instalado roda em WebKit (Safari). Lá `user-select` só vale com o prefixo -webkit- em várias versões do macOS;
    sem ele o texto dos cartões ficava selecionável e uma seleção de texto podia cobrir o quadro inteiro (visto pelo Braz em 29/11).
    Toda declaração de user-select neste arquivo vai em par com a forma -webkit- (test/textsel.mjs cobra). */
+/* Arrastar a partir de um espaço vazio do quadro não pode começar uma seleção de texto (era assim que o quadro inteiro ficava azul):
+   o fundo do quadro e o Unsorted não são selecionáveis; os campos de texto continuam, pelas regras deles. */
+#stage,#inbox{-webkit-user-select:none;user-select:none}

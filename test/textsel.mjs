@@ -8,6 +8,7 @@ let printed = false; const print = () => { if (printed) return; printed = true; 
 const css = fs.readFileSync('src/style.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const plain = (css.match(/(?<![-\w])user-select:(none|text)/g) || []).length, paired = (css.match(/-webkit-user-select:(none|text);user-select:\1/g) || []).length;
 ok('every user-select rule in the stylesheet has its -webkit- pair', plain > 20 && plain === paired, plain + ' rules, ' + paired + ' paired');
+ok('the board background and Unsorted cannot start a text selection', /#stage,#inbox\{-webkit-user-select:none;user-select:none\}/.test(css));
 const p = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(url); await p.waitForTimeout(1000);
 const ev = (f, a) => p.evaluate(f, a);
