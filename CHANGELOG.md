@@ -2,6 +2,8 @@
 
 ## Próxima versão (feat-space-braz)
 
+## v0.9.15 — 2026-11-30
+
 ### Zoom nítido dentro dos quadros, e texto legível em coluna colorida
 - **Zoom acima de 100% borrado dentro de quadros** (relato do Braz em 30/11: "você corrigiu apenas na home"). Conferido no Mac dele: um quadro só com notas e to-dos fica nítido; um quadro com vídeos fica borrado, texto e imagens. Causa: um `<video>` dentro do quadro (e o botão de tocar dos links do YouTube, que usava desfoque de fundo) vira camada de composição no WebKit do app instalado, e aí o quadro inteiro é pintado em 100% e esticado. Correção: **vídeo em repouso agora é uma imagem (pôster) com botão de tocar**; o vídeo de verdade só existe enquanto toca, e volta a ser imagem quando você muda o zoom com ele parado. O botão de tocar dos links perdeu o desfoque. O pôster dos vídeos importados é guardado junto (miniatura), então aparece mesmo com a pasta de mídia desligada.
 - **Texto invisível dentro de coluna colorida no tema escuro**: a cor escura do título da coluna vazava para os cartões de dentro (to-dos e notas ficavam com texto escuro em cartão escuro). Agora só o cabeçalho da coluna usa a cor escura.
