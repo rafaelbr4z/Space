@@ -40,7 +40,7 @@ function mnConvert(dump, o={}){
   const root=dump.root, home=o.home||'root', dx=o.dx||0, dy=o.dy||0, now=Date.now();
   const nid=id=>'mn'+id, pid=id=>id===root?home:nid(id);
   const stats={boards:0,items:0,images:0,previews:0,covers:0,files:0,fileBytes:0,videos:0,videoBytes:0,skipped:{}}; const skip=t=>{ stats.skipped[t]=(stats.skipped[t]||0)+1; };
-  const threads={}; (dump.comments||[]).forEach(c=>{ (threads[c.threadId]=threads[c.threadId]||[]).push(c); });
+  const threads={}; (dump.comments||[]).forEach(c=>{ if(!c||!c.threadId) return; (threads[c.threadId]=threads[c.threadId]||[]).push({at:c.at||c.createdAt||0, text:typeof c.text==='string'?c.text:mnPlain(c.text)}); });   // texto puro ou no formato cru do Milanote
   const kids={}; E.forEach(e=>{ const p=e.location?.parentId; if(p) (kids[p]=kids[p]||[]).push(e); });
   const sc=e=>e.location?.position?.score||0, ix=e=>{ const p=e.location?.position||{}; return p.index!=null?p.index:1e6; };
   const out=[]; const made={};

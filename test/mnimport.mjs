@@ -41,7 +41,7 @@ const DUMP = { app: 'milanote-dump', v: 2, root: 'ROOT', elements: [
   el('D1', 'DOCUMENT', 'ROOT', { x: 40, y: 20, score: 6 }, { title: 'Voice over', textContent: pm(para('Long text')), displayMode: 'ICON_VIEW', color: 'ORANGE' }),
   el('I1', 'IMAGE', 'ROOT', { x: 60, y: 20, score: 7 }, { image: { original: M + 'broken.png', width: 100, height: 100 }, width: 25 }),
   el('ORPH', 'CARD', 'NOWHERE', { x: 0, y: 0, score: 1 }, { textContent: pm(para('lost')) }),
-], comments: [{ threadId: 'CT1', at: 20, text: 'second comment' }, { threadId: 'CT1', at: 10, text: 'first comment' }, { threadId: 'CT2', at: 5, text: 'on the card' }] };
+], comments: [{ threadId: 'CT1', at: 20, text: 'second comment' }, { threadId: 'CT1', at: 10, text: 'first comment' }, { threadId: 'CT2', createdAt: 5, text: { blocks: [{ text: 'on the card', type: 'unstyled', inlineStyleRanges: [], entityRanges: [] }] } }] };
 
 const MOCK = () => { window.__LPV_CALLS = []; window.__LPV_PEAK = 0; let live = 0;
   const img = async (w, h, c) => { const cv = new OffscreenCanvas(w, h); const x = cv.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, w, h); return await cv.convertToBlob({ type: 'image/png' }); };
@@ -75,7 +75,7 @@ ok('link keeps address, title and the stored preview picture', E.mnL1.content.ur
 ok('a link card with only text becomes a note; an Unsorted item stays in Unsorted', E.mnL2.type === 'note' && /just text/.test(E.mnL2.content.html) && E.mnL3.section === 'inbox' && E.mnL3.parentId === 'mnB1');
 ok('to-do list: tasks in order, sub-task flattened, done kept', E.mnT1.type === 'tasks' && E.mnT1.content.title === 'Steps' && E.mnTK1.index === 0 && E.mnTK3.index === 1 && E.mnTK2.index === 2 && E.mnTK1.content.text === 'first' && E.mnTK2.content.done === true && E.mnTK3.parentId === 'mnT1' && E.mnTK3.content.text === '');
 ok('swatch keeps colour and caption', E.mnS1.content.hex === '#f8c830' && E.mnS1.content.caption === 'Saffron' && E.mnS1.w === 170);
-ok('comments keep every reply in order; a comment pinned to a card stays pinned', E.mnCT1.content.text === 'first comment\n\nsecond comment' && E.mnCT1.content.at === 10 && E.mnCT2.section === 'attached' && E.mnCT2.parentId === 'mnC1' && E.mnCT2.content.collapsed === true && !E.mnCT3);
+ok('comments keep every reply in order; a comment pinned to a card stays pinned', E.mnCT1.content.text === 'first comment\n\nsecond comment' && E.mnCT1.content.at === 10 && E.mnCT2.section === 'attached' && E.mnCT2.parentId === 'mnC1' && E.mnCT2.content.collapsed === true && E.mnCT2.content.text === 'on the card' && E.mnCT2.content.at === 5 && !E.mnCT3);
 ok('shortcut to a board that did not come keeps its name', E.mnA1.type === 'alias' && E.mnA1.content.linkTo === 'mnELSEWHERE' && E.mnA1.content.orig.title === 'Shared');
 const l1 = E.mnLN1.content, l2 = E.mnLN2.content, l3 = E.mnLN3.content;
 ok('free line: both ends in place, arrow, dashed and colour', l1.a.x === 4610 && l1.a.y === 60 && l1.b.x === 4610 && l1.b.y === 1368 && l1.arrowB && !l1.arrowA && l1.dashed && E.mnLN1.color === '#4ebafd');
