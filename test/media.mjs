@@ -16,7 +16,10 @@ const FAKE = () => { const D = window.__disk = { files: {}, dirs: new Set(['/Vol
       writeFile: async (p, bytes) => { need(p); D.files[p] = { bytes: new Uint8Array(bytes), type: /\.png$/.test(p) ? 'image/png' : /\.mp3$/.test(p) ? 'audio/mpeg' : /\.mp4$/.test(p) ? 'video/mp4' : '' }; },
       readFile: async p => { need(p); if (!D.files[p]) throw new Error('not found'); return D.files[p].bytes; },
       readDir: async d => { need(d); if (!D.dirs.has(d)) throw new Error('not found'); const out = new Set(); Object.keys(D.files).concat([...D.dirs]).forEach(p => { if (p.startsWith(d + '/')) out.add(p.slice(d.length + 1).split('/')[0]); }); return [...out].map(name => ({ name })); },
+      rename: async (a, c) => { need(a); need(c); if (!D.files[a]) throw new Error('not found'); D.files[c] = D.files[a]; delete D.files[a]; delete D.urls[a]; },
+      open: async p => { need(p); const chunks = []; return { write: async bb => { chunks.push(new Uint8Array(bb)); D.writes = (D.writes || 0) + 1; return bb.byteLength; }, close: async () => { const n = chunks.reduce((x, c) => x + c.byteLength, 0); const all = new Uint8Array(n); let off = 0; chunks.forEach(c => { all.set(c, off); off += c.byteLength; }); D.files[p] = { bytes: all, type: /\.mp4/.test(p) ? 'video/mp4' : '' }; } }; },
       remove: async p => { need(p); delete D.files[p]; }, copyFile: async (a, c) => { need(a); need(c); D.files[c] = D.files[a]; }, exists: async p => !!D.files[p] || D.dirs.has(p) },
+    http: { fetch: (u, i) => window.__LPV_FETCH ? window.__LPV_FETCH(u, i) : Promise.resolve(new Response('', { status: 404 })) },
     opener: { revealItemInDir: async p => { D.revealed.push(p); } } };
   window.__TAURI__ = new Proxy(T, { get: (t, k) => k in t ? t[k] : any() }); };
 const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } }); await ctx.addInitScript(FAKE);
@@ -70,11 +73,34 @@ const back = await ev(id => { const im = document.querySelector(`.el[data-id="${
 ok('plugging it back and trying again brings the full images back', back.ok && /#asset=/.test(back.src) && !back.notice, JSON.stringify(back));
 ok('and what was added meanwhile moves to the folder', (await raw(offNew))?.file === offNew + '.png');
 
-// 4. apagar de vez tira o arquivo; cópia usando a mesma mídia segura o arquivo
-const del = await ev(async bid => { const { S, commit, render, save } = window.__space; const e = Object.values(S.els).find(x => x.content && x.content.blobId === bid); const copy = JSON.parse(JSON.stringify(e)); copy.id = 'copy1'; S.els.copy1 = copy; const D = window.__disk; const path = `/Volumes/SSD/Goat Space/media/${bid}.png`;
-  const hard = id => { const k = S.els[id]; delete S.els[id]; return k; };
-  S.sel.clear(); S.sel.add(e.id); render(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })); await new Promise(r => setTimeout(r, 300)); return { path, has: !!D.files[path], trashed: !!S.els[e.id]?.trashed }; }, n2.im);
-ok('moving a card to the Trash keeps its file', del.has, JSON.stringify(del));
+// 4. cartão na Lixeira: o arquivo sai de media/ e vai para trash/; desfazer traz de volta; esvaziar apaga
+const P = (bid, sub) => `/Volumes/SSD/Goat Space/${sub}/${bid}.png`;
+const where = bid => ev(a => ({ media: !!window.__disk.files[a[0]], trash: !!window.__disk.files[a[1]] }), [P(bid, 'media'), P(bid, 'trash')]);
+const tid = await ev(async bid => { const { S, render } = window.__space; const e = Object.values(S.els).find(x => x.content && x.content.blobId === bid); S.sel.clear(); S.sel.add(e.id); render(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })); await new Promise(r => setTimeout(r, 1900)); return { id: e.id, trashed: !!S.els[e.id]?.trashed }; }, n2.im);
+let w = await where(n2.im);
+ok('deleting a card moves its file out of the media folder, into trash', tid.trashed && !w.media && w.trash && (await raw(n2.im))?.t === 1, JSON.stringify([tid, w]));
+await ev(async () => { document.querySelector('#undo').click(); await new Promise(r => setTimeout(r, 1900)); });
+w = await where(n2.im);
+ok('undoing the delete brings the file back', w.media && !w.trash && !(await raw(n2.im))?.t && (await ev(id => !window.__space.S.els[id].trashed, tid.id)), JSON.stringify(w));
+await ev(async id => { const { S, render } = window.__space; S.sel.clear(); S.sel.add(id); render(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })); await new Promise(r => setTimeout(r, 1900)); document.querySelector('#trashbtn').click(); await new Promise(r => setTimeout(r, 400)); document.querySelector('#tempty').click(); await new Promise(r => setTimeout(r, 900)); }, tid.id);
+w = await where(n2.im);
+ok('emptying the Trash removes the file and its preview for good', !w.media && !w.trash && (await raw(n2.im)) === null && (await raw('th-' + n2.im)) === null, JSON.stringify(w));
+const boardT = await ev(async bid => { const { S, mk, render, save, commit } = window.__space; const e = Object.values(S.els).find(x => x.content && x.content.blobId === bid); commit(); const bd = mk('board', { content: { title: 'Box', cover: null, emoji: null, bg: null } }); bd.parentId = S.root; bd.x = 2000; bd.y = 2000; S.els[bd.id] = bd; e.parentId = bd.id; bd.trashed = true; render(); save(); await new Promise(r => setTimeout(r, 1900)); return bd.id; }, img0.bid);
+w = await where(img0.bid);
+ok('a file inside a deleted board goes to trash too', !w.media && w.trash, JSON.stringify(w));
+await ev(async id => { const { S, render, save } = window.__space; delete S.els[id].trashed; render(); save(); await new Promise(r => setTimeout(r, 1900)); }, boardT);
+w = await where(img0.bid);
+ok('and comes back when the board is restored', w.media && !w.trash, JSON.stringify(w));
+
+// 4b. vídeo do Milanote: baixado em pedaços direto para a pasta
+await ev(() => { window.__LPV_FETCH = async u => { if (/take\.mp4$/.test(u)) { const parts = [new Uint8Array(40000), new Uint8Array(40000), new Uint8Array(10000)]; return new Response(new ReadableStream({ async pull(c) { const x = parts.shift(); if (x) { await new Promise(r => setTimeout(r, 30)); c.enqueue(x); } else c.close(); } }), { status: 200, headers: { 'content-type': 'video/mp4' } }); } if (/cut\.mp4$/.test(u)) return new Response(new Uint8Array(100), { status: 200 }); return new Response('', { status: 404 }); }; });
+const vid = await ev(async () => { const el = (_id, pos, content) => ({ _id, elementType: 'FILE', location: { parentId: 'ROOT', section: 'CANVAS', position: pos }, content, meta: {} });
+  const dump = { app: 'milanote-dump', root: 'ROOT', elements: [{ _id: 'ROOT', elementType: 'BOARD', location: {}, content: {} }, el('V1', { x: 300, y: 300, score: 1 }, { file: { type: 'VIDEO', mime: 'video/mp4', filename: 'take.mp4', size: 90000, url: 'https://media.example.test/take.mp4' } }), el('V2', { x: 350, y: 300, score: 2 }, { file: { type: 'VIDEO', mime: 'video/mp4', filename: 'cut.mp4', size: 5000, url: 'https://media.example.test/cut.mp4' } })] };
+  window.__disk.writes = 0; window.__spaceMn.import(dump); await new Promise(r => setTimeout(r, 2200)); const S = window.__space.S; const c = S.els.mnV1.content, c2 = S.els.mnV2.content; const files = Object.keys(window.__disk.files);
+  return { bid: c.blobId, file: files.find(f => f.includes('/media/' + c.blobId)), size: c.blobId ? window.__disk.files[files.find(f => f.includes('/media/' + c.blobId))]?.bytes.length : 0, writes: window.__disk.writes, parts: files.filter(f => /\.part$/.test(f)).length, bad: c2.blobId, src: document.querySelector('.el[data-id="mnV1"] video')?.src || '', pill: document.querySelector('#mnq')?.innerText || '' }; });
+ok('an imported video is downloaded in pieces straight into the folder', !!vid.bid && /\.mp4$/.test(vid.file || '') && vid.size === 90000 && vid.writes >= 3 && (await raw(vid.bid))?.size === 90000, JSON.stringify(vid));
+ok('and then plays from the file', /#asset=/.test(vid.src), vid.src);
+ok('a download that comes short is thrown away and reported, with no leftover file', vid.bad === null && vid.parts === 0 && /1 could not be downloaded/.test(vid.pill), JSON.stringify([vid.bad, vid.parts, vid.pill]));
 
 // 5. backup restaurado reconhece os arquivos da pasta
 const rest = await ev(async () => { const k = Object.keys(window.__disk.files).find(f => /backups\/goat-space-/.test(f)); const txt = new TextDecoder().decode(window.__disk.files[k].bytes); const dt = new DataTransfer(); dt.items.add(new File([txt], 'goat-space.json', { type: 'application/json' })); const inp = document.querySelector('#jsonpick'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 1200)); window.__space.render(); await new Promise(r => setTimeout(r, 500)); return { toast: document.querySelector('#toast').textContent }; });
