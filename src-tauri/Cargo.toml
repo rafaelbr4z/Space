@@ -1,6 +1,6 @@
 [package]
 name = "space"
-version = "0.9.11"
+version = "0.9.12"
 description = "Goat Space — personal local-first boards"
 authors = ["Rafael Braz"]
 edition = "2021"

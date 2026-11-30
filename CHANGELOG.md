@@ -2,6 +2,8 @@
 
 ## Próxima versão (feat-space-braz)
 
+## v0.9.12 — 2026-11-30
+
 ### Importar do Milanote (primeira etapa)
 - **Import a file** (no perfil) agora também aceita o arquivo `milanote-home.json`, tirado da conta do Milanote do Braz. Antes de mudar qualquer coisa, uma janela mostra o que vai entrar: quantos quadros, itens, imagens, arquivos e vídeos.
 - Entram no lugar em que estavam: quadros e subquadros, colunas com a ordem de dentro, notas com negrito, títulos, listas e links, imagens com legenda, links com a imagem de prévia, arquivos de áudio e vídeo, listas de tarefas, linhas (presas aos cartões), amostras de cor, comentários (com todas as respostas), documentos, a tabela e os desenhos. Conferido contra o Milanote aberto: posição e largura batem em todos os cartões medidos.
